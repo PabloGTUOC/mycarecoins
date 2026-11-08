@@ -1,6 +1,7 @@
 # Android widget, ongoing notification and Wear OS app: fast tasks — plan
 
-**Status (2026-11-05):** Phases A0–A5 built on `main` (local, not pushed), builds and unit tests green. **Not yet run on an emulator or device** (A6 waits for Android Studio). The Android counterpart of
+**Status (2026-11-08):** Phases A0–A6 done and pushed to `main` (QA-1…QA-10b, §6). Verified on an
+Android 17 phone emulator paired with a Wear OS emulator; only the watch-face complication is untested. The Android counterpart of
 `docs/ios-widget-watch-plan.md`, which stays the reference for the product rules. The server side
 (`/api/quick`, device keys, `cancel`) is shared and needs no change. It is **not deployed** yet, so test
 against the local stack.
@@ -152,4 +153,36 @@ All by agy (Gemini 4 Argon) from `.lead/QA-*.md`, reviewed and committed by the 
     started → confirm flip happens without the app;
   - reminders through `AlarmManager.setWindow`, at most 20, with Snooze 5 min, rescheduling after boot, and a
     setting toggle.
-- **Open:** A6, running everything on emulators. The Play listing for the Wear APK is also open.
+- **QA-5 (`eaf6c85`):** the widget captured the snapshot once per Glance session, so it stayed stale
+  after actions; it now recomposes from a `SnapshotStore` version flow. The chip expires 30 s after the
+  action. `ProgressStyle` shows elapsed vs remaining segments.
+- **QA-6 (`3e3aa4b`) — input-only (owner rule, same as iOS QW-13):** starting a predefined task only books
+  it in the calendar and the sweep pays it. The widget, notification, Wear app, tile and complication drop
+  the countdown, the started banner and "Did you finish?" / Not done. Only an unplanned running task shows
+  a count-up with Stop. The 2x2 widget (160x180 dp) shows up to 3 tasks.
+- **QA-7 (`f6f32cc`), QA-7b/7c (`6c346da`) — widget redesign,** approved by the owner and later ported to
+  iOS (QW-15): exact sizing, header pills, task tiles with icon buttons, running card, quick-start footer,
+  night variants for every soft/ink pair, a filled coin, two-line narrow tiles, "Next" and "See all tasks"
+  in spare space. Glance silently drops children past 10 per container, so they are grouped (the footer
+  vanished at 4x4).
+- **QA-8:** part 1 (`1b21bb6`, Flutter) clusters day-view cards by visual extent,
+  `max(duration, kChipMinHeight)`, so back-to-back 30-minute tasks no longer overlap. Part 2 (`f0c1ee4`)
+  puts the widget's tasks in a Glance `LazyColumn`, so every task is reachable at any size.
+- **QA-9 (`17c06ae`) — Wear round-screen layout:** one `TransformingLazyColumn` item per row with
+  `SurfaceTransformation` and a 5.2 % inset, balance pill first, stacked Care now / Household now, compact
+  task cards with round Start / Done buttons, scroll to top after an action so the chip shows, launcher
+  icon.
+- **QA-10 (`0bbf185`), QA-10b — read-only "Now · task · until hh:mm":**
+  - backend: the snapshot's `upcoming` includes tasks still in progress (**not deployed**);
+  - `quickcore`: `currentPlanned(now)`, `nextBoundary()`;
+  - widget: a fixed pill under the header, refreshed at start/end by `QuickBoundaryWorker`;
+  - Wear app: a card under the balance; the list stays at the top when items appear above it (QA-10b);
+  - tile and complication: Now in place of Next, and "Nothing planned right now" instead of "No usual
+    tasks yet" when usual tasks exist but nothing is planned.
+- **A6 — verified (2026-11-06 → 11-07):** phone AVD `Medium_Phone_API_37.0` (Android 17, `-gpu host`) and
+  Wear AVD `CareWatch`, paired, against the local stack (`http://10.0.2.2:3000`): connect, widget at 2x2,
+  4x2 and 4x4 in light and dark, the notification / Live Update, the Quick Settings tile, the Wear app, tile
+  and Now line. **Not tested:** the watch-face complication.
+- **Gotcha:** if every `flutter` command hangs silently, macOS Gatekeeper is blocking
+  `dart-sdk/bin/dartvm`; allow it in Privacy & Security.
+- **Open:** the Play listing for the Wear APK.

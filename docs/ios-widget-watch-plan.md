@@ -1,7 +1,9 @@
 # iOS widget and Apple Watch app: fast tasks — plan
 
-**Status (2026-10-23):** Phases 0–2 done on `main` (§10). The Phase 1 backend is **not deployed**, so
-Connect fails against production until it is. Next: Phase 3 (iPhone widgets). The owner answered the open decisions on 2026-10-23 (§9).
+**Status (2026-11-08):** Phases 0–4 done and pushed to `main` (§10), plus the input-only rule (QW-13), the
+"Now" line (QW-14) and the widget redesign (QW-15). Verified on the iPhone 17e + Apple Watch Series 12
+simulators against the local stack. The backend (Phase 1 and the QW-14 change to `quickService`) is **not
+deployed**, so Connect fails against production until it is. Next: Phase 5 (deploy, TestFlight).
 
 ## 1. Goal
 
@@ -299,3 +301,70 @@ the owner's OK.
   - `formatShortDate` added to `utils/formatters.dart`.
 - **Verified:** `flutter analyze` clean, `flutter test` 343 passing, and the simulator build succeeds.
   The live Connect flow on the simulator waits for the backend deploy (or a local backend).
+
+### Phase 3 (2026-10-25 → 10-29, agy QW-6…QW-8, reviewed by the lead)
+
+- **Setup (lead, `cdc4c2e`):** stub files in `Shared/` and the widget target, the string catalog
+  `Shared/Localizable.xcstrings`, regions es/fr/de. New Swift files are added to the project by the lead
+  with the `xcodeproj` gem; the folders are not synchronized.
+- **QW-6 `77244fa` — shared Swift layer:** models with lenient id/number/date decoding, the device-key API
+  client, the snapshot and last-action store, `Palette` (a guard test keeps it equal to `app_theme.dart`),
+  strings in en/es/fr/de (guarded for completeness and placeholders). The app's chosen language is passed
+  to the extensions.
+- **QW-7 `981c7bc` — widgets:** usual tasks in small / medium / large, Lock Screen balance. Start, Done,
+  Care now / Household now, Stop and Undo are App Intents against `/api/quick`, with a feedback chip and a
+  30 s undo window.
+  - **QW-7b `f0cfe9c`:** Flutter fix found on the way. `Duration(days: n)` added to a local midnight lands
+    on the wrong date on 23 h / 25 h days (the Family hub showed today twice on 2026-10-25). Date lists,
+    week strips, day navigation and picker bounds use `addCalendarDays`.
+  - **QW-7c/7d/7e `0329497`, `a09ccc0`:** layouts fit their families without clipping. Medium shows two
+    tasks, large five; row, button and header heights are pinned so the full `ViewThatFits` candidate wins.
+- **QW-8 `2a6cd43` — Live Activity and controls:** Lock Screen + Dynamic Island, Control Center controls.
+  The intents are `LiveActivityIntent`s compiled into Runner and the widget, so the app process can start
+  the activity. The bridge keeps activities in sync with the snapshot and ends them on disconnect.
+
+### Phase 4 (2026-11-01 → 11-04, agy QW-9…QW-12, reviewed by the lead)
+
+- **Setup (lead, `4ab8f18`):** watch app and complication stub files in their targets.
+- **QW-9 `180daad` — watch app:** connects through the phone (WatchConnectivity context, including the
+  app language), task list, confirm + haptics + undo, offline queue.
+- **QW-10 `d5a2b21`:** reminders 15 min before with Snooze and a setting; Balance and Next complications.
+- **QW-11 `0401088`:** `POST /api/quick/cancel` ("Not done" removes a started predefined task, bounty
+  refunded). Still on the server, unused by the clients since QW-13.
+- **QW-12 `622a7a4`:** predefined tasks all-or-nothing, with a countdown and "Did you finish?". Replaced
+  by QW-13.
+
+### Input-only rule, Now line, redesign (2026-11-06 → 11-08)
+
+- **QW-13 `2c9265d` — input-only (owner rule):** starting a predefined task only books it in the calendar,
+  and the sweep pays it at the end. The widget, Live Activity, watch app and complications drop the
+  countdown, the started banner and "Did you finish?" / Not done; the cancel intent goes. Only an unplanned
+  running task shows a count-up with Stop. `nextUpcoming` skips tasks already under way.
+- **QW-14 `eb13da5` — read-only "Now · task · until hh:mm":**
+  - `QuickModels.currentPlanned(now:)` and `nextBoundary(now:)`, the same rules as Android QA-10.
+  - Widget: a Now capsule under the header (short form on small), with timeline entries at the task's end
+    and at upcoming starts, so it appears and disappears without a reload.
+  - Watch app: a Now row after the coin pill, re-evaluated every minute. Complications show Now + title,
+    or "Nothing planned right now" when there are usual tasks but nothing upcoming.
+  - Backend (shared with Android): the snapshot's `upcoming` includes tasks still in progress, whatever
+    their length. **Not deployed.**
+- **QW-14b `2ec13cb`:** the watch drew an empty grey row above the list. The feedback chip's per-second
+  `TimelineView` was always a `List` row; the store now clears `lastAction` when the undo window ends, and
+  the row exists only while there is an action.
+- **QW-15 `b2657f4` — widget redesign,** ported from the approved Android widget (QA-7): tiles on a soft
+  background, a coin-glyph balance pill and a "Needs you" pill, type-icon circles, circular Start / Done
+  buttons, a tonal Care now / Household now footer. Night variants for every soft fill and ink
+  (`Palette.widgetTile(scheme)`), accented / vibrant rendering support, Dynamic Type capped at xLarge.
+- **Verified on the simulators (2026-11-08)**, iPhone 17e + Apple Watch Series 12 46 mm, local stack
+  (API on :3000, Firebase Auth emulator):
+  - Connect, Start / Done / Undo from the widget, reflected in Today; a started planned task shows the
+    Now line, disappears at its end time and is paid by the sweep.
+  - Watch: Now row, no empty row, actions.
+  - Medium widget in light and dark. **Not checked:** small and large widgets, and the complications on a
+    watch face.
+- **Simulator gotchas:**
+  - Login fails ("Authentication failed") on an unsigned build: without entitlements the keychain refuses.
+    Build ad-hoc signed: `xcodebuild … -destination id=<udid> CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual
+    DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= build`, then `simctl install` the app and
+    `Runner.app/Watch/CareCoinsWatch.app`.
+  - This Xcode has no Simulator.app; the device window is `Xcode.app/Contents/Applications/DeviceHub.app`.
