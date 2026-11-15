@@ -12,6 +12,13 @@
   accepted substitute: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
   Link to that instead and delete this page.
 
+  The "Apple and Google" section carries Apple's minimum terms for a custom EULA
+  (App Store Review Guidelines, "Instructions for Minimum Terms of Developer's
+  End-User License Agreement").
+
+  Translations: terms.es.html, terms.fr.html, terms.de.html. Keep the four in
+  step; the English page is the reference. nginx maps /terms and /es/terms etc.
+
   Served from fluterFront/web/, published at /terms.html; nginx also maps /terms.
 -->
 <html lang="en">
@@ -51,8 +58,9 @@
   <h1>Terms of Use</h1>
   <p class="updated">CareCoins · Last updated [DATE]</p>
 
-  <p>These terms are an agreement between you and <strong>[LEGAL ENTITY NAME]</strong> for the
-  use of CareCoins. By creating an account you accept them.</p>
+  <p>These terms are an agreement between you and <strong>[LEGAL ENTITY NAME]</strong> (“we”)
+  for the use of CareCoins, on the web, on phones, on watches and in widgets. By creating an
+  account or signing in, you accept them.</p>
 
   <h2>The service</h2>
   <p>CareCoins helps a household coordinate caregiving and household work, and record who
@@ -61,13 +69,36 @@
   transferred outside your family, or redeemed for anything except the rewards your own family
   creates. They are a way of making unpaid work visible, nothing more.</p>
 
-  <h2>Your account</h2>
+  <h2>What CareCoins is not</h2>
+  <ul>
+    <li><strong>It is not a care provider</strong> and does not supervise, monitor or look after anyone.</li>
+    <li><strong>It is not medical, legal, financial or tax advice.</strong> Nothing in the app replaces a professional who knows your situation.</li>
+    <li><strong>It is not an emergency or alert service.</strong> Reminders, notifications, widgets and watch features can arrive late or not at all. Never rely on them for medication, safety or anything where a missed task could cause harm. In an emergency, call your local emergency number.</li>
+    <li>It is not an employment, payment or caregiving contract between family members.</li>
+  </ul>
+
+  <h2>Your family's arrangements</h2>
+  <p>Your family decides who does what, how much each task is worth, which rewards exist and
+  how they are honoured. Those arrangements are between the members of your family. We are not
+  a party to them, we do not enforce them, and we are not responsible for disagreements about
+  them. Rewards are promises one member makes to another; we do not provide them.</p>
+
+  <h2>Your account and what you enter</h2>
   <ul>
     <li>You must be old enough to enter a contract where you live, and at least 16.</li>
-    <li>Keep your sign-in details to yourself; you are responsible for what happens under your account.</li>
-    <li>Only add information about other people, including the people you care for, where you are entitled to do so.</li>
-    <li>Do not use the app to harass another member, or to store content that is unlawful.</li>
+    <li>Keep your sign-in details to yourself; you are responsible for what happens under your account and on devices you connect to it.</li>
+    <li>You are responsible for what you record, and for having the right to record it. Only add information about other people, including the people you care for, where you are entitled to do so, and only what scheduling needs.</li>
   </ul>
+
+  <h2>Acceptable use</h2>
+  <p>Do not use CareCoins to:</p>
+  <ul>
+    <li>harass, threaten, pressure or control another person, or to track someone without their knowledge;</li>
+    <li>store or share unlawful content, or content that infringes someone else's rights;</li>
+    <li>interfere with the service, access accounts or data that are not yours, or get around its limits or its subscriptions.</li>
+  </ul>
+  <p>Misuse is the responsibility of the person who commits it. We may remove content or
+  suspend an account that breaks these rules.</p>
 
   <h2>Subscriptions</h2>
   <p>CareCoins is free to use. An optional paid plan, <strong>MyCareCoins Pro</strong>, unlocks
@@ -83,29 +114,50 @@
   </ul>
 
   <h2>Availability and changes</h2>
-  <p>We aim to keep the service running but do not guarantee it will be uninterrupted or
-  error-free. We may change or discontinue features. If we make a change that materially
-  reduces what a paid subscription provides, we will tell you before it takes effect.</p>
+  <p>We aim to keep the service running but do not guarantee it will be uninterrupted,
+  error-free or that data will never be lost. We may change or discontinue features. If we make
+  a change that materially reduces what a paid subscription provides, we will tell you before it
+  takes effect. If these terms change materially, we will say so in the app first.</p>
 
   <h2>Ending it</h2>
   <p>You may delete your account at any time in the app. Deleting a family requires the
   agreement of every caregiver in it. We may suspend an account that breaches these terms.
   Inactive families are notified before removal.</p>
 
-  <h2>Liability</h2>
-  <p>CareCoins is a coordination tool, not a care provider. It does not supervise anyone and
-  must not be relied on for anything safety-critical. To the extent the law allows, our
-  liability is limited to the amount you paid us in the twelve months before the claim. Nothing
-  here limits liability that cannot lawfully be limited. This does not affect the statutory
-  rights you have as a consumer.</p>
+  <h2>Disclaimer and liability</h2>
+  <p>CareCoins is provided <strong>“as is” and “as available”</strong>. To the extent the law
+  allows, we give no warranty that it fits a particular purpose, and we are not liable for:</p>
+  <ul>
+    <li>how you or other people use the app, including any misuse of it;</li>
+    <li>decisions you make, or care that is or is not given, on the basis of what the app shows;</li>
+    <li>tasks, reminders or notifications that are missed, late or wrong;</li>
+    <li>content entered by other users, and arrangements, rewards or disputes between family members;</li>
+    <li>indirect or consequential loss, or loss of data, profit or opportunity.</li>
+  </ul>
+  <p>To the extent the law allows, our total liability is limited to the amount you paid us in
+  the twelve months before the claim. Nothing in these terms excludes or limits liability that
+  cannot lawfully be excluded or limited, such as for death or personal injury caused by our
+  negligence, for fraud, or for gross negligence or wilful misconduct. This does not affect the
+  statutory rights you have as a consumer.</p>
+
+  <h2>Apple and Google</h2>
+  <p>If you got CareCoins from the App Store or Google Play, these terms are between you and
+  us, not Apple or Google. We, not they, are responsible for the app and its content.</p>
+  <ul>
+    <li>Apple has no obligation to provide maintenance or support for the app.</li>
+    <li>If the app fails to conform to a warranty that applies, you may notify Apple, and Apple will refund the purchase price, if any. To the extent the law allows, Apple has no other warranty obligation.</li>
+    <li>Apple is not responsible for claims relating to the app, including product liability claims, claims that it fails to meet a legal or regulatory requirement, consumer protection claims, or claims that it infringes someone's intellectual property.</li>
+    <li>You confirm you are not in a country under a US government embargo or on a US government list of prohibited or restricted parties.</li>
+    <li>Apple and its subsidiaries are third-party beneficiaries of these terms and may enforce them against you.</li>
+  </ul>
 
   <h2>Governing law</h2>
   <p>These terms are governed by the law of [JURISDICTION], and the courts of [JURISDICTION]
   have jurisdiction, without removing any protection you have under the law of the country you
-  live in.</p>
+  live in. If a court finds part of these terms unenforceable, the rest still applies.</p>
 
   <h2>Contact</h2>
-  <p><a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a></p>
+  <p>Questions, complaints and claims: <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a></p>
 </main>
 <footer>CareCoins · <a href="/privacy">Privacy policy</a></footer>
 </body>

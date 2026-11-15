@@ -396,7 +396,13 @@ solely in the debug manifest.
 - [x] Both are linked inside the app, in Personal Area under the subscription card
       (`lib/utils/legal_links.dart`). Apple requires this for auto-renewable subscriptions
       (Guideline 3.1.2).
-- [ ] **Fill in the bracketed placeholders in both pages** — legal entity, contact email,
+- [x] Translations in es / fr / de (`privacy.es.html`, `terms.de.html`, …), served at `/es/privacy`,
+      `/de/terms` etc. The app opens the page in its current language and shows "By continuing, you
+      accept the Terms of use and the Privacy policy" on the sign-in screen (2026-11-15).
+- [x] Terms carry a stronger disclaimer (not a care provider, not advice, not an emergency service,
+      family arrangements are the family's, misuse is the user's, "as is") and Apple's minimum terms
+      for a custom EULA.
+- [ ] **Fill in the bracketed placeholders in all eight pages** (the same English placeholders in each) — legal entity, contact email,
       hosting location, retention period, jurisdiction — and have them reviewed. They are
       drafts: the factual sections were written from the real database schema, but the legal
       framing is not advice. Apple's [standard EULA][eula] is an accepted substitute if you

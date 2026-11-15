@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+  Translation of privacy.html (the reference). Keep in step with it; the same
+  bracketed placeholders apply. Served at /fr/privacy by nginx.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité: CareCoins</title>
+<style>
+  :root {
+    --bg: #F7F8FA; --surface: #FFFFFF; --border: #E5E8EE;
+    --ink: #0E1726; --muted: #5B6478; --primary: #006EB8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 64px;
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    max-width: 720px; margin: 0 auto; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; padding: 32px;
+  }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; margin: 32px 0 8px; letter-spacing: -0.01em; }
+  .updated { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; }
+  a { color: var(--primary); }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 13.5px; }
+  footer { max-width: 720px; margin: 20px auto 0; color: var(--muted); font-size: 13.5px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0F172A; --surface: #131C2E; --border: #263149; --ink: #E8ECF4; --muted: #94A3B8; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Politique de confidentialité</h1>
+  <p class="updated">CareCoins · Dernière mise à jour : [DATE]</p>
+
+  <p><strong>[LEGAL ENTITY NAME]</strong> (« nous ») exploite CareCoins, une app qui aide un
+  foyer à partager équitablement l'aide aux proches. Cette politique explique ce que l'app
+  conserve, pourquoi, et qui d'autre y a accès. Questions :
+  <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
+
+  <h2>Ce que nous conservons</h2>
+  <table>
+    <tr><th>Données</th><th>Pourquoi</th></tr>
+    <tr><td>Adresse e-mail, nom affiché et photo de profil si vous en ajoutez une</td><td>Pour vous identifier et montrer qui a fait quoi</td></tr>
+    <tr><td>Votre famille, votre rôle, votre surnom et votre solde de pièces</td><td>Pour faire fonctionner le foyer partagé</td></tr>
+    <tr><td>Les personnes que vous aidez : le nom et le type que vous saisissez (enfant, parent âgé, animal)</td><td>Pour organiser l'aide autour d'elles</td></tr>
+    <tr><td>Activités, absences et demandes de temps personnel : titres, notes, horaires et à qui elles appartiennent</td><td>La fonction principale de l'app</td></tr>
+    <tr><td>Mouvements de pièces</td><td>Pour que le registre soit vérifiable</td></tr>
+    <tr><td>Récompenses que vous créez et utilisez</td><td>La boutique familiale</td></tr>
+    <tr><td>Historique de connexion, avec adresse IP, description de l'appareil ou du navigateur et horodatage</td><td>Sécurité du compte</td></tr>
+    <tr><td>Jetons de notification push de chaque appareil et vos préférences par catégorie</td><td>Pour n'envoyer que les notifications demandées</td></tr>
+    <tr><td>Widgets et montres que vous connectez : une clé d'appareil, son nom et sa dernière utilisation</td><td>Pour que le widget et la montre affichent vos tâches et les enregistrent pour vous</td></tr>
+    <tr><td>Événements d'accueil et de visite guidée</td><td>Pour voir quelles explications ne fonctionnent pas et les corriger</td></tr>
+    <tr><td>Statut de l'abonnement</td><td>Pour débloquer les fonctions payantes</td></tr>
+  </table>
+
+  <p><strong>Nous n'utilisons aucun SDK de publicité ou de pistage, et nous ne vendons ni ne
+  partageons vos données à des fins publicitaires.</strong></p>
+
+  <h2>Enfants et autres personnes que vous ajoutez</h2>
+  <p>CareCoins s'adresse à des adultes qui coordonnent l'aide aux proches. Les personnes que
+  vous aidez sont saisies par vous comme entrées de votre famille : un nom et un type. Elles
+  n'ont pas de compte et ne peuvent pas se connecter. Ne saisissez que le nécessaire pour
+  l'organisation, et uniquement pour des personnes dont vous êtes responsable.</p>
+
+  <h2>Qui d'autre y a accès</h2>
+  <p>Tout ce que vous saisissez est visible par les autres membres de votre famille dans l'app :
+  c'est le principe. Au-delà, les données sont traitées par :</p>
+  <table>
+    <tr><th>Service</th><th>Ce qu'il traite</th></tr>
+    <tr><td>Google Firebase</td><td>Connexion et envoi des notifications push</td></tr>
+    <tr><td>Resend</td><td>Envoi des invitations et des e-mails de compte</td></tr>
+    <tr><td>RevenueCat, avec Apple et Google</td><td>Achats d'abonnements et leur statut. Les données de paiement vont à la boutique d'apps, jamais à nous ; nous ne voyons jamais votre carte</td></tr>
+    <tr><td>[HOSTING PROVIDER]</td><td>Fait tourner les serveurs et la base de données</td></tr>
+  </table>
+
+  <h2>Où et combien de temps</h2>
+  <p>Les données sont conservées [WHERE, e.g. on servers in the EU] tant que votre famille est
+  active. Supprimer votre compte efface votre profil, votre historique de connexion, les jetons
+  push de vos appareils, vos réglages de notification et vos widgets et montres connectés. Les
+  activités déjà réalisées restent dans l'historique de votre famille sous « Utilisateur
+  supprimé », afin que les soldes des autres membres restent justes. Supprimer une famille exige
+  l'accord de tous ses aidants et efface ses activités, récompenses et son registre. Les familles
+  inactives depuis longtemps sont prévenues puis supprimées. Les sauvegardes sont purgées sous
+  [N] jours.</p>
+
+  <h2>Vos droits</h2>
+  <p>Vous pouvez consulter et corriger vos informations dans l'app, dans l'onglet Moi, et y
+  supprimer votre compte. Pour obtenir une copie de vos données ou toute autre demande prévue par
+  la réglementation sur la protection des données, écrivez à
+  <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>. Vous pouvez aussi déposer une plainte
+  auprès de votre autorité de protection des données [NAME IT FOR YOUR JURISDICTION].</p>
+
+  <h2>Modifications</h2>
+  <p>Si cette politique change de façon importante, nous l'indiquerons dans l'app avant que le
+  changement ne s'applique. La date en haut correspond toujours à la version en vigueur.</p>
+  <p class="updated">Ceci est une traduction. En cas de divergence, la <a href="/privacy">version anglaise</a> prévaut.</p>
+</main>
+<footer>CareCoins · <a href="/fr/terms">Conditions d'utilisation</a></footer>
+</body>
+</html>

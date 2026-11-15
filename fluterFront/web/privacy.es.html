@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+  Translation of privacy.html (the reference). Keep in step with it; the same
+  bracketed placeholders apply. Served at /es/privacy by nginx.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad: CareCoins</title>
+<style>
+  :root {
+    --bg: #F7F8FA; --surface: #FFFFFF; --border: #E5E8EE;
+    --ink: #0E1726; --muted: #5B6478; --primary: #006EB8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 64px;
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    max-width: 720px; margin: 0 auto; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; padding: 32px;
+  }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; margin: 32px 0 8px; letter-spacing: -0.01em; }
+  .updated { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; }
+  a { color: var(--primary); }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 13.5px; }
+  footer { max-width: 720px; margin: 20px auto 0; color: var(--muted); font-size: 13.5px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0F172A; --surface: #131C2E; --border: #263149; --ink: #E8ECF4; --muted: #94A3B8; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Política de privacidad</h1>
+  <p class="updated">CareCoins · Última actualización: [DATE]</p>
+
+  <p><strong>[LEGAL ENTITY NAME]</strong> («nosotros») gestiona CareCoins, una app que ayuda a
+  un hogar a repartir los cuidados de forma justa. Esta política explica qué guarda la app, por
+  qué y quién más lo ve. Preguntas: <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
+
+  <h2>Qué guardamos</h2>
+  <table>
+    <tr><th>Datos</th><th>Para qué</th></tr>
+    <tr><td>Correo electrónico, nombre visible y foto de perfil si subes una</td><td>Para identificarte y mostrar quién hizo qué</td></tr>
+    <tr><td>Tu familia, tu rol en ella, tu apodo y tu saldo de monedas</td><td>Para gestionar el hogar compartido</td></tr>
+    <tr><td>Las personas que cuidas: el nombre y el tipo que introduces (niño, familiar mayor, mascota)</td><td>Para organizar los cuidados en torno a ellas</td></tr>
+    <tr><td>Actividades, ausencias y solicitudes de tiempo personal: títulos, notas, horas y a quién pertenecen</td><td>La función principal de la app</td></tr>
+    <tr><td>Movimientos de monedas</td><td>Para que el registro se pueda revisar</td></tr>
+    <tr><td>Recompensas que creas y canjeas</td><td>La tienda familiar</td></tr>
+    <tr><td>Historial de inicios de sesión, con dirección IP, descripción del dispositivo o navegador y fecha y hora</td><td>Seguridad de la cuenta</td></tr>
+    <tr><td>Tokens de notificaciones push de cada dispositivo y tus preferencias por categoría</td><td>Para enviarte solo las notificaciones que pediste</td></tr>
+    <tr><td>Widgets y relojes que conectas: una clave de dispositivo, su nombre y cuándo se usó por última vez</td><td>Para que el widget y el reloj muestren tus tareas y las registren por ti</td></tr>
+    <tr><td>Eventos de bienvenida y del recorrido guiado</td><td>Para ver qué explicaciones no funcionan y mejorarlas</td></tr>
+    <tr><td>Estado de la suscripción</td><td>Para desbloquear las funciones de pago</td></tr>
+  </table>
+
+  <p><strong>No usamos SDK de publicidad ni de seguimiento, y no vendemos ni compartimos tus
+  datos con fines publicitarios.</strong></p>
+
+  <h2>Niños y otras personas que añades</h2>
+  <p>CareCoins es para adultos que coordinan cuidados. Las personas que cuidas las introduces tú
+  como entradas de tu familia: un nombre y un tipo. No tienen cuenta y no pueden iniciar sesión.
+  Introduce solo lo necesario para organizar, y solo de personas de las que eres responsable.</p>
+
+  <h2>Quién más lo ve</h2>
+  <p>Todo lo que introduces lo ven los demás miembros de tu familia en la app: esa es la idea.
+  Aparte de ellos, tratan los datos:</p>
+  <table>
+    <tr><th>Servicio</th><th>Qué trata</th></tr>
+    <tr><td>Google Firebase</td><td>Inicio de sesión y entrega de notificaciones push</td></tr>
+    <tr><td>Resend</td><td>Envío de invitaciones y correos de la cuenta</td></tr>
+    <tr><td>RevenueCat, con Apple y Google</td><td>Compras de suscripciones y su estado. Los datos de pago van a la tienda de apps, nunca a nosotros; nunca vemos tu tarjeta</td></tr>
+    <tr><td>[HOSTING PROVIDER]</td><td>Ejecuta los servidores y la base de datos</td></tr>
+  </table>
+
+  <h2>Dónde se guarda y durante cuánto tiempo</h2>
+  <p>Los datos se guardan [WHERE, e.g. on servers in the EU] mientras tu familia esté activa.
+  Eliminar tu cuenta borra tu perfil, tu historial de inicios de sesión, los tokens push de tus
+  dispositivos, tus ajustes de notificaciones y tus widgets y relojes conectados. Las actividades
+  que ya hiciste permanecen en el historial de tu familia como «Usuario eliminado», para que los
+  saldos de los demás miembros sigan cuadrando. Eliminar una familia requiere el acuerdo de todos
+  sus cuidadores y borra sus actividades, recompensas y registro de monedas. Las familias que
+  pasan mucho tiempo inactivas reciben un aviso y después se eliminan. Las copias de seguridad
+  se purgan en un plazo de [N] días.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes ver y corregir tus datos en la app, en la pestaña Yo, y eliminar tu cuenta desde
+  allí. Para obtener una copia de tus datos o hacer cualquier otra solicitud prevista en la
+  normativa de protección de datos, escribe a <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.
+  También puedes presentar una reclamación ante tu autoridad de protección de datos
+  [NAME IT FOR YOUR JURISDICTION].</p>
+
+  <h2>Cambios</h2>
+  <p>Si esta política cambia de forma importante, lo diremos en la app antes de que el cambio
+  entre en vigor. La fecha de arriba siempre corresponde a la versión vigente.</p>
+  <p class="updated">Esta es una traducción. En caso de discrepancia, prevalece la <a href="/privacy">versión en inglés</a>.</p>
+</main>
+<footer>CareCoins · <a href="/es/terms">Términos de uso</a></footer>
+</body>
+</html>
