@@ -276,6 +276,20 @@
     "description": "Shown when no browser could be launched for a legal document",
     "placeholders": { "url": {} }
   },
+  "legalAcceptNotice": "By continuing, you accept the {terms} and the {privacy}.",
+  "@legalAcceptNotice": {
+    "description": "Notice on the sign-in / sign-up screen informing the user that continuing accepts the terms of use and privacy policy",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "description": "Label for the terms of use link"
+      },
+      "privacy": {
+        "type": "String",
+        "description": "Label for the privacy policy link"
+      }
+    }
+  },
   "languageSystem": "System default",
   "@languageSystem": {
     "description": "Language picker option that follows the device language"

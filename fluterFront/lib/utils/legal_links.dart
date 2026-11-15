@@ -28,20 +28,41 @@ const String kTermsOfUseUrl = String.fromEnvironment(
   defaultValue: 'https://mycarecoins.app/terms',
 );
 
+/// Rewrites [url] for languages with localized legal pages (`es`, `fr`, `de`).
+///
+/// Inserts `/<lang>` before the last path segment (e.g. `https://mycarecoins.app/terms`
+/// -> `https://mycarecoins.app/es/terms`). For any other language, returns [url]
+/// unchanged. Preserves scheme, host, port, and query.
+String localizedLegalUrl(String url, String languageCode) {
+  if (languageCode != 'es' && languageCode != 'fr' && languageCode != 'de') {
+    return url;
+  }
+  final uri = Uri.tryParse(url);
+  if (uri == null) return url;
+  final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+  if (segments.isEmpty) return url;
+  segments.insert(segments.length - 1, languageCode);
+  return uri.replace(pathSegments: segments).toString();
+}
+
 /// Opens [url] in the platform browser. Failure is reported through the normal
 /// toast channel rather than thrown: a legal link that cannot open should tell
 /// the user where to go, never crash the settings screen.
 Future<void> openLegalLink(BuildContext context, String url) async {
+  final targetUrl = localizedLegalUrl(
+    url,
+    Localizations.localeOf(context).languageCode,
+  );
   final l = AppLocalizations.of(context);
   final app = context.read<AppState>();
   try {
     final ok = await launchUrl(
-      Uri.parse(url),
+      Uri.parse(targetUrl),
       mode: LaunchMode.externalApplication,
     );
-    if (!ok) app.setError(l.legalOpenFailed(url));
+    if (!ok) app.setError(l.legalOpenFailed(targetUrl));
   } catch (_) {
-    app.setError(l.legalOpenFailed(url));
+    app.setError(l.legalOpenFailed(targetUrl));
   }
 }
 

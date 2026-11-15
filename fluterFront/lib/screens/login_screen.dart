@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/legal_links.dart';
 import '../widgets/ui.dart';
 
 /// Login: centered card, email+password, Google button.
@@ -20,11 +22,28 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   bool _isRegistering = false;
   bool _loading = false;
+  late final TapGestureRecognizer _termsRecognizer;
+  late final TapGestureRecognizer _privacyRecognizer;
+
+  @override
+  void initState() {
+    super.initState();
+    _termsRecognizer = TapGestureRecognizer()
+      ..onTap = () {
+        if (mounted) openLegalLink(context, kTermsOfUseUrl);
+      };
+    _privacyRecognizer = TapGestureRecognizer()
+      ..onTap = () {
+        if (mounted) openLegalLink(context, kPrivacyPolicyUrl);
+      };
+  }
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _termsRecognizer.dispose();
+    _privacyRecognizer.dispose();
     super.dispose();
   }
 
@@ -188,11 +207,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         const _GoogleMark(),
                         const SizedBox(width: 10),
-                        Text(l.signInWithGoogle),
+                        Flexible(
+                          child: Text(
+                            l.signInWithGoogle,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 16),
+                  _buildLegalNotice(context, l),
+                  const SizedBox(height: 16),
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -223,6 +249,60 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildLegalNotice(BuildContext context, AppLocalizations l) {
+    final theme = Theme.of(context);
+    final baseStyle = (theme.textTheme.bodySmall ?? const TextStyle(fontSize: 12)).copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final linkStyle = baseStyle.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.none,
+    );
+
+    const termsSentinel = '\u0001';
+    const privacySentinel = '\u0002';
+    final raw = l.legalAcceptNotice(termsSentinel, privacySentinel);
+    final pattern = RegExp('[$termsSentinel$privacySentinel]');
+    final spans = <InlineSpan>[];
+    int start = 0;
+    for (final match in pattern.allMatches(raw)) {
+      if (match.start > start) {
+        spans.add(TextSpan(text: raw.substring(start, match.start)));
+      }
+      final matched = match.group(0);
+      if (matched == termsSentinel) {
+        spans.add(TextSpan(
+          text: l.legalTerms,
+          style: linkStyle,
+          recognizer: _termsRecognizer,
+          semanticsLabel: l.legalTerms,
+          mouseCursor: SystemMouseCursors.click,
+        ));
+      } else if (matched == privacySentinel) {
+        spans.add(TextSpan(
+          text: l.legalPrivacyPolicy,
+          style: linkStyle,
+          recognizer: _privacyRecognizer,
+          semanticsLabel: l.legalPrivacyPolicy,
+          mouseCursor: SystemMouseCursors.click,
+        ));
+      }
+      start = match.end;
+    }
+    if (start < raw.length) {
+      spans.add(TextSpan(text: raw.substring(start)));
+    }
+
+    return Text.rich(
+      TextSpan(
+        style: baseStyle,
+        children: spans,
+      ),
+      textAlign: TextAlign.center,
     );
   }
 }

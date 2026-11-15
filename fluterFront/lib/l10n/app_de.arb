@@ -64,6 +64,7 @@
   "legalPrivacyPolicy": "Datenschutzerklärung",
   "legalTerms": "Nutzungsbedingungen",
   "legalOpenFailed": "Link konnte nicht geöffnet werden. Rufe {url} im Browser auf.",
+  "legalAcceptNotice": "Wenn du fortfährst, akzeptierst du die {terms} und die {privacy}.",
   "languageSystem": "Systemsprache",
 
   "welcomeTitle": "Willkommen bei CareCoins!",
