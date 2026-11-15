@@ -28,6 +28,7 @@ dependencies:
   image_picker: ^1.2.3
   firebase_messaging: ^15.2.10
   shared_preferences: ^2.3.0
+  flutter_timezone: ^5.1.1
   # RevenueCat (docs/admin-family-management-plan.md Phase 4). Mobile-only:
   # PurchaseService no-ops on web, where purchases_flutter has no support.
   purchases_flutter: ^10.0.0

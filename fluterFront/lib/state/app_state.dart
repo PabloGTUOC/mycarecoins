@@ -1,8 +1,9 @@
 import 'dart:async';
-import 'dart:ui' show Locale;
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,10 +18,23 @@ import '../utils/json.dart';
 /// App-wide state: Firebase auth session + `/api/me` payload + toast messages.
 class AppState extends ChangeNotifier {
   final ApiClient api;
+  Future<String> Function() _getTimeZone;
 
-  AppState({ApiClient? api}) : api = api ?? ApiClient() {
+  AppState({
+    ApiClient? api,
+    Future<String> Function()? getTimeZone,
+  })  : api = api ?? ApiClient(),
+        _getTimeZone = getTimeZone ?? _defaultGetTimeZone {
     Telemetry.init(this.api);
   }
+
+  static Future<String> _defaultGetTimeZone() async {
+    final info = await FlutterTimezone.getLocalTimezone();
+    return info.identifier;
+  }
+
+  @visibleForTesting
+  set getTimeZoneForTesting(Future<String> Function() fn) => _getTimeZone = fn;
 
   fb.User? user;
   bool authReady = false;
@@ -108,6 +122,89 @@ class AppState extends ChangeNotifier {
       await prefs.setString(_localePrefKey, value.languageCode);
     }
     unawaited(ExtensionsBridge.setLanguage(value?.languageCode));
+    unawaited(_syncLocale());
+  }
+
+  String? _lastSyncedLanguage;
+  String? _lastSyncedTimeZone;
+  Future<void>? _syncLocaleTask;
+  Future<void>? _inFlightSync;
+
+  @visibleForTesting
+  Future<void>? get syncLocaleTask => _syncLocaleTask;
+
+  /// Effective app language: the chosen one (if supported) or the resolved
+  /// device system locale, falling back to 'en'. Always one of en/es/fr/de.
+  String get effectiveLanguage {
+    final chosen = _locale?.languageCode;
+    if (chosen != null && supportedLanguageCodes.contains(chosen)) {
+      return chosen;
+    }
+    for (final loc in PlatformDispatcher.instance.locales) {
+      if (supportedLanguageCodes.contains(loc.languageCode)) {
+        return loc.languageCode;
+      }
+    }
+    final deviceLocale = PlatformDispatcher.instance.locale;
+    if (supportedLanguageCodes.contains(deviceLocale.languageCode)) {
+      return deviceLocale.languageCode;
+    }
+    return 'en';
+  }
+
+  Future<void> _syncLocale() {
+    final task = _performSyncLocale();
+    _syncLocaleTask = task;
+    return task;
+  }
+
+  Future<void> _performSyncLocale() async {
+    while (_inFlightSync != null) {
+      try {
+        await _inFlightSync;
+      } catch (_) {}
+    }
+    final currentSync = _doSyncLocale();
+    _inFlightSync = currentSync;
+    try {
+      await currentSync;
+    } finally {
+      if (_inFlightSync == currentSync) {
+        _inFlightSync = null;
+      }
+    }
+  }
+
+  Future<void> _doSyncLocale() async {
+    if (api.token.isEmpty && profile == null) return;
+    try {
+      final lang = effectiveLanguage;
+      final tz = (await _getTimeZone()).trim();
+      if (tz.isEmpty) return;
+
+      final serverLang =
+          _lastSyncedLanguage ?? profile?['language']?.toString();
+      final serverTz = _lastSyncedTimeZone ??
+          (profile?['timeZone'] ?? profile?['time_zone'])?.toString();
+
+      if (lang == serverLang && tz == serverTz) {
+        return;
+      }
+
+      await api.put('/api/me/locale', {
+        'language': lang,
+        'timeZone': tz,
+      });
+
+      _lastSyncedLanguage = lang;
+      _lastSyncedTimeZone = tz;
+      if (profile != null) {
+        profile!['language'] = lang;
+        profile!['timeZone'] = tz;
+      }
+    } catch (e) {
+      debugPrint('Failed to sync locale: $e');
+    }
   }
 
   void init() {
@@ -124,6 +221,8 @@ class AppState extends ChangeNotifier {
       } else {
         api.token = '';
         loginEventId = null;
+        _lastSyncedLanguage = null;
+        _lastSyncedTimeZone = null;
         profile = null;
         families = [];
         actors = [];
@@ -172,6 +271,7 @@ class AppState extends ChangeNotifier {
       // never block login, and the service no-ops on web.
       PurchaseService.syncIdentity(profile?['id']?.toString());
       unawaited(ExtensionsBridge.refresh());
+      unawaited(_syncLocale());
     } on ApiException catch (e) {
       if (isSessionRejected(e)) {
         // The backend rejected the session. Falling through would leave
@@ -285,6 +385,8 @@ class AppState extends ChangeNotifier {
     await PurchaseService.logOut();
     api.token = '';
     loginEventId = null;
+    _lastSyncedLanguage = null;
+    _lastSyncedTimeZone = null;
     await fb.FirebaseAuth.instance.signOut();
   }
 
