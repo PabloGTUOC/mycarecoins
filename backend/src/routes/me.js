@@ -4,6 +4,7 @@ import { upsertUserFromAuth, assertActiveMember } from '../db/users.js';
 import { validateBody, string, email, required, positiveInt } from '../middleware/validate.js';
 import { deleteFirebaseUser } from '../middleware/auth.js';
 import { sendError, sendServiceError } from '../utils/httpError.js';
+import { deleteAccount } from '../services/accountService.js';
 import {
   createDeviceKey,
   listDeviceKeys,
@@ -285,28 +286,7 @@ meRouter.delete('/', async (req, res) => {
   try {
     await withTransaction(async (client) => {
       const user = await upsertUserFromAuth(client, req.auth);
-
-      await client.query(`
-        DELETE FROM activities
-        WHERE assigned_to = $1 AND starts_at > NOW()
-      `, [user.id]);
-
-      await client.query(`
-        UPDATE family_members
-        SET status = 'inactive'
-        WHERE user_id = $1
-      `, [user.id]);
-
-      await client.query(`
-        UPDATE users
-        SET email = NULL,
-            display_name = 'Deleted User',
-            firebase_uid = 'deleted_' || id,
-            is_deleted = true,
-            avatar_url = NULL
-        WHERE id = $1
-      `, [user.id]);
-
+      await deleteAccount(client, user.id);
       await deleteFirebaseUser(req.auth.uid);
     });
 
