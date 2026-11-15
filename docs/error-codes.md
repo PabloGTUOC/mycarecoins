@@ -100,6 +100,7 @@ The Flutter mobile application maps `code` to an ARB localization key formatted 
 | `inviteLinkMaxUsesReached` | 410 | — | This invite link has reached its maximum uses. |
 | `inviteLinkNotFound` | 404 | — | Invite link not found. |
 | `inviteLinkRevoked` | 410 | — | This invite link has been revoked. |
+| `languageInvalid` | 400 | — | Language must be one of: en, es, fr, de. |
 | `ledgerParamsRequired` | 400 | — | familyId and memberId query parameters are required. |
 | `memberAlreadyActive` | 409 | — | You are already an active member of this family. |
 | `memberNoEmail` | 400 | — | Your account must have an email address to accept an invitation. |
@@ -165,4 +166,5 @@ The Flutter mobile application maps `code` to an ARB localization key formatted 
 | `subscriptionPaymentPastDue` | 402 | — | Payment for this family's subscription is past due. Please update payment method to continue. |
 | `timeWindowEndBeforeStart` | 400 | — | End time must be after start time. |
 | `timeWindowInvalidDates` | 400 | — | Start and end must be valid date/time values. |
+| `timeZoneInvalid` | 400 | — | Invalid time zone. |
 | `tokenRequired` | 400 | `{ field }` | token is required. |

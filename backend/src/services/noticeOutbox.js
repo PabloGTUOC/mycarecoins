@@ -12,8 +12,7 @@ import { notifyFamilyCaregivers } from '../utils/notify.js';
 
 export const NOTICE_MESSAGES = {
   inactive: {
-    title: 'Is your family still using CareCoins?',
-    body: 'Your family has been quiet for a while. Open the app to keep it active.',
+    key: 'noticeInactive',
     url: '/dashboard',
     prefKey: 'family_events',
   },

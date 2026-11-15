@@ -10,15 +10,11 @@ export const personalTimeRouter = Router();
 
 const PREF = 'coverage_requests';
 
-const when = (iso) => new Date(iso).toLocaleString('en-US', {
-  month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-});
-
 /** Tells whoever has to answer that a request is waiting. */
 function announce(request) {
   const payload = {
-    title: 'Someone asked you to cover',
-    body: `"${request.title}" on ${when(request.starts_at)}.`,
+    key: 'coverageRequestWaiting',
+    params: { title: request.title, when: request.starts_at },
     url: '/dashboard',
     prefKey: PREF,
   };
@@ -98,14 +94,28 @@ personalTimeRouter.post('/:id/accept', validateParams('id'), async (req, res) =>
     });
     if (result.error) return sendServiceError(res, result.error);
     const { created, skipped } = result.data;
-    notifyUser(result.request.requester_id, {
-      title: 'Your personal time is covered',
-      body: created > 1
-        ? `"${result.request.title}" was accepted — ${created} of ${created + skipped} times.`
-        : `"${result.request.title}" on ${when(result.request.starts_at)} was accepted.`,
-      url: '/daily',
-      prefKey: PREF,
-    });
+    if (created > 1) {
+      notifyUser(result.request.requester_id, {
+        key: 'personalTimeCoveredSeries',
+        params: {
+          title: result.request.title,
+          created,
+          total: created + skipped,
+        },
+        url: '/daily',
+        prefKey: PREF,
+      });
+    } else {
+      notifyUser(result.request.requester_id, {
+        key: 'personalTimeCovered',
+        params: {
+          title: result.request.title,
+          when: result.request.starts_at,
+        },
+        url: '/daily',
+        prefKey: PREF,
+      });
+    }
     return res.status(201).json(result.data);
   } catch (err) {
     console.error('POST /personal-time/accept error:', err);
@@ -122,8 +132,8 @@ personalTimeRouter.post('/:id/decline', validateParams('id'), async (req, res) =
     });
     if (result.error) return sendServiceError(res, result.error);
     notifyUser(result.request.requester_id, {
-      title: 'Personal time declined',
-      body: `Nobody can cover "${result.request.title}" on ${when(result.request.starts_at)}.`,
+      key: 'personalTimeDeclined',
+      params: { title: result.request.title, when: result.request.starts_at },
       url: '/dashboard',
       prefKey: PREF,
     });

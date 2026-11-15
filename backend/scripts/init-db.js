@@ -73,6 +73,10 @@ async function main() {
   await pool.query(await fs.readFile(quickTasksPath, 'utf8'));
   console.log('Quick tasks (running timer, client refs) ready.');
 
+  const userLocalePath = path.join(__dirname, 'migrate-user-locale.sql');
+  await pool.query(await fs.readFile(userLocalePath, 'utf8'));
+  console.log('User language and time zone columns ready.');
+
   const adminRole = await applyAdminRole(pool);
   console.log(adminRole.granted
     ? 'Operator console database role ready.'

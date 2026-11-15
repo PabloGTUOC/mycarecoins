@@ -2563,6 +2563,10 @@
   "@srvErrInviteLinkRevoked": {
     "description": "Server error: inviteLinkRevoked"
   },
+  "srvErrLanguageInvalid": "Language must be one of: en, es, fr, de.",
+  "@srvErrLanguageInvalid": {
+    "description": "Server error: languageInvalid"
+  },
   "srvErrLedgerParamsRequired": "familyId and memberId query parameters are required.",
   "@srvErrLedgerParamsRequired": {
     "description": "Server error: ledgerParamsRequired"
@@ -2811,6 +2815,10 @@
   "srvErrTimeWindowInvalidDates": "Start and end must be valid date/time values.",
   "@srvErrTimeWindowInvalidDates": {
     "description": "Server error: timeWindowInvalidDates"
+  },
+  "srvErrTimeZoneInvalid": "Invalid time zone.",
+  "@srvErrTimeZoneInvalid": {
+    "description": "Server error: timeZoneInvalid"
   },
   "srvErrTokenRequired": "token is required.",
   "@srvErrTokenRequired": {

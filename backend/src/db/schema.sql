@@ -8,8 +8,13 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_url TEXT,
   is_deleted BOOLEAN NOT NULL DEFAULT false,
   platform_role TEXT NOT NULL DEFAULT 'user' CHECK (platform_role IN ('user', 'admin')),
+  language TEXT CHECK (language IN ('en', 'es', 'fr', 'de')),
+  time_zone TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS language TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS time_zone TEXT;
 
 CREATE TABLE IF NOT EXISTS families (
   id BIGSERIAL PRIMARY KEY,

@@ -124,8 +124,8 @@ familiesRouter.post('/join-request', validateBody({
     });
     if (result.error) return sendServiceError(res, result.error);
     notifyFamilyCaregivers(result.familyId, result.userId, {
-      title: 'Invitation accepted',
-      body: `${result.displayName} joined your family.`,
+      key: 'invitationAccepted',
+      params: { name: result.displayName },
       url: '/dashboard',
       prefKey: 'family_events',
     });
@@ -148,8 +148,8 @@ familiesRouter.post('/join-by-token', validateBody({
     });
     if (result.error) return sendServiceError(res, result.error);
     notifyFamilyCaregivers(result.familyId, result.userId, {
-      title: 'New member joined',
-      body: `${result.displayName} joined your family via invite link.`,
+      key: 'memberJoinedByLink',
+      params: { name: result.displayName },
       url: '/dashboard',
       prefKey: 'family_events',
     });
@@ -316,7 +316,8 @@ familiesRouter.post('/:familyId/invitations',
     try {
       const result = await withTransaction(async (client) => {
         const user = await upsertUserFromAuth(client, req.auth);
-        return memberService.createInvitation(client, user, familyId, { email, name });
+        const created = await memberService.createInvitation(client, user, familyId, { email, name });
+        return { ...created, inviterLanguage: user.language };
       });
       if (result.error) return sendServiceError(res, result.error);
       sendInvitationEmail({
@@ -324,6 +325,7 @@ familiesRouter.post('/:familyId/invitations',
         toName: result.data.invitation.name,
         inviterName: result.data.inviterName,
         familyName: result.data.familyName,
+        language: result.inviterLanguage,
       }).catch(err => console.error('sendInvitationEmail error:', err));
       return res.status(201).json({ invitation: result.data.invitation });
     } catch (err) {
@@ -345,8 +347,7 @@ familiesRouter.delete('/:familyId',
       if (result.error) return sendServiceError(res, result.error);
       if (result.data.pendingApproval) {
         notifyFamilyCaregivers(result.familyId, result.requesterId, {
-          title: 'Family deletion requested',
-          body: 'A caregiver has requested to delete the family. Your approval is needed.',
+          key: 'familyDeletionRequested',
           url: '/dashboard',
           prefKey: 'family_events',
         });

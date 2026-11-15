@@ -160,6 +160,8 @@ String? localizeServerError(
       return l.srvErrInviteLinkNotFound;
     case 'inviteLinkRevoked':
       return l.srvErrInviteLinkRevoked;
+    case 'languageInvalid':
+      return l.srvErrLanguageInvalid;
     case 'ledgerParamsRequired':
       return l.srvErrLedgerParamsRequired;
     case 'memberAlreadyActive':
@@ -293,6 +295,8 @@ String? localizeServerError(
       return l.srvErrTimeWindowEndBeforeStart;
     case 'timeWindowInvalidDates':
       return l.srvErrTimeWindowInvalidDates;
+    case 'timeZoneInvalid':
+      return l.srvErrTimeZoneInvalid;
     case 'tokenRequired':
       return l.srvErrTokenRequired;
     default:

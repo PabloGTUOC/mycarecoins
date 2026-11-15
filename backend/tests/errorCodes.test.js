@@ -278,7 +278,7 @@ describe('static scan: docs/error-codes.md is complete', () => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          if (entry.name !== 'db') walk(full);
+          if (entry.name !== 'db' && entry.name !== 'i18n') walk(full);
         } else if (entry.isFile() && entry.name.endsWith('.js')) {
           if (entry.name !== 'admin.js' && entry.name !== 'adminService.js') {
             files.push(full);
@@ -292,7 +292,8 @@ describe('static scan: docs/error-codes.md is complete', () => {
     const serviceErrorRegex = /serviceError\s*\(\s*\d+\s*,\s*['"]([a-zA-Z0-9_]+)['"]/g;
     const sendErrorRegex = /sendError\s*\(\s*[^,]+\s*,\s*[^,]+\s*,\s*['"]([a-zA-Z0-9_]+)['"]/g;
     const refuseRegex = /refuse\s*\(\s*['"]([a-zA-Z0-9_]+)['"]/g;
-    const keyRegex = /\bkey\s*:\s*['"]([a-zA-Z0-9_]+)['"]/g;
+    const keyMsgRegex = /\bkey\s*:\s*['"]([a-zA-Z0-9_]+)['"]\s*,\s*message\b/g;
+    const errorKeyRegex = /(?:error|message)\s*:\s*[^,]+\s*,\s*key\s*:\s*['"]([a-zA-Z0-9_]+)['"]/g;
 
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
@@ -300,7 +301,8 @@ describe('static scan: docs/error-codes.md is complete', () => {
       while ((m = serviceErrorRegex.exec(content)) !== null) keysInSrc.add(m[1]);
       while ((m = sendErrorRegex.exec(content)) !== null) keysInSrc.add(m[1]);
       while ((m = refuseRegex.exec(content)) !== null) keysInSrc.add(m[1]);
-      while ((m = keyRegex.exec(content)) !== null) keysInSrc.add(m[1]);
+      while ((m = keyMsgRegex.exec(content)) !== null) keysInSrc.add(m[1]);
+      while ((m = errorKeyRegex.exec(content)) !== null) keysInSrc.add(m[1]);
     }
 
     if (!fs.existsSync(DOCS_PATH)) {

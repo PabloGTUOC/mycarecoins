@@ -42,8 +42,8 @@ activitiesRouter.post('/', validateBody({
     });
     if (result.error) return sendServiceError(res, result.error);
     notifyFamilyCaregivers(result.data.family_id, result.data.created_by, {
-      title: 'New activity pending approval',
-      body: `"${result.data.title}" needs your review.`,
+      key: 'activityPendingApproval',
+      params: { title: result.data.title },
       url: '/activities',
       prefKey: 'activity_assigned',
     });
@@ -82,18 +82,17 @@ activitiesRouter.post('/:activityId/schedule', validateParams('activityId'), val
     if (result.error) return sendServiceError(res, result.error);
     const act = result.data;
     if (act.assigned_to) {
-      const when = new Date(act.starts_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       notifyUser(act.assigned_to, {
-        title: 'Activity scheduled for you',
-        body: `"${act.title}" starts at ${when}.`,
+        key: 'activityScheduled',
+        params: { title: act.title, when: act.starts_at },
         url: '/activities',
         prefKey: 'activity_assigned',
       });
     }
     if (act.status === 'pending_validation') {
       notifyFamilyCaregivers(act.family_id, act.assigned_to, {
-        title: 'Activity needs validation',
-        body: `"${act.title}" was added in the past and needs your approval.`,
+        key: 'activityNeedsValidation',
+        params: { title: act.title },
         url: '/activities',
         prefKey: 'activity_assigned',
       });
@@ -150,8 +149,8 @@ activitiesRouter.post('/:activityId/complete', validateParams('activityId'), asy
     });
     if (result.error) return sendServiceError(res, result.error);
     notifyFamilyAll(result.inst.family_id, result.inst.assigned_to, {
-      title: 'Activity completed',
-      body: `"${result.inst.title}" has just been completed.`,
+      key: 'activityCompleted',
+      params: { title: result.inst.title },
       url: '/activities',
       prefKey: 'activity_completed',
     });
@@ -171,8 +170,8 @@ activitiesRouter.post('/:id/validate', validateParams('id'), async (req, res) =>
     });
     if (result.error) return sendServiceError(res, result.error);
     notifyUser(result.act.assigned_to, {
-      title: 'Activity validated!',
-      body: `Your activity was approved. You earned ${result.data.coinsAwarded} coins.`,
+      key: 'activityValidated',
+      params: { coins: result.data.coinsAwarded },
       url: '/dashboard',
       prefKey: 'activity_validated',
     });
@@ -196,8 +195,8 @@ activitiesRouter.post('/:id/bounty', validateParams('id'), async (req, res) => {
     });
     if (result.error) return sendServiceError(res, result.error);
     notifyFamilyAll(result.act.family_id, result.act.assigned_to, {
-      title: 'Bounty offered on a shift!',
-      body: `Someone is offering ${result.bountyAmount} coins for someone to take their activity.`,
+      key: 'bountyOffered',
+      params: { coins: result.bountyAmount },
       url: '/activities',
       prefKey: 'bounty_offered',
     });

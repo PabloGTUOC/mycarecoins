@@ -54,8 +54,8 @@ quickRouter.post('/start', validateBody({
     if (act && !result.data?.replayed) {
       if (act.status === 'pending_validation') {
         notifyFamilyCaregivers(act.family_id, act.assigned_to, {
-          title: 'Activity needs validation',
-          body: `"${act.title}" was added in the past and needs your approval.`,
+          key: 'activityNeedsValidation',
+          params: { title: act.title },
           url: '/activities',
           prefKey: 'activity_assigned',
         });
@@ -94,15 +94,15 @@ quickRouter.post('/done', validateBody({
     if (act && !result.data?.replayed) {
       if (act.status === 'pending_validation') {
         notifyFamilyCaregivers(act.family_id, act.assigned_to, {
-          title: 'Activity needs validation',
-          body: `"${act.title}" was added in the past and needs your approval.`,
+          key: 'activityNeedsValidation',
+          params: { title: act.title },
           url: '/activities',
           prefKey: 'activity_assigned',
         });
       } else if (act.status === 'completed') {
         notifyFamilyAll(act.family_id, act.assigned_to, {
-          title: 'Activity completed',
-          body: `"${act.title}" has just been completed.`,
+          key: 'activityCompleted',
+          params: { title: act.title },
           url: '/activities',
           prefKey: 'activity_completed',
         });
@@ -111,8 +111,8 @@ quickRouter.post('/done', validateBody({
 
     if (result.inst) {
       notifyFamilyAll(result.inst.family_id, result.inst.assigned_to, {
-        title: 'Activity completed',
-        body: `"${result.inst.title}" has just been completed.`,
+        key: 'activityCompleted',
+        params: { title: result.inst.title },
         url: '/activities',
         prefKey: 'activity_completed',
       });
@@ -141,8 +141,8 @@ quickRouter.post('/stop', validateBody({
 
     if (result.inst) {
       notifyFamilyAll(result.inst.family_id, result.inst.assigned_to, {
-        title: 'Activity completed',
-        body: `"${result.inst.title}" has just been completed.`,
+        key: 'activityCompleted',
+        params: { title: result.inst.title },
         url: '/activities',
         prefKey: 'activity_completed',
       });

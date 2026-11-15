@@ -185,7 +185,7 @@ meRouter.patch('/profile', validateBody({
          SET display_name = COALESCE($1, display_name),
              email = COALESCE($2, email)
          WHERE id = $3
-         RETURNING id, firebase_uid, email, display_name, avatar_url`,
+         RETURNING id, firebase_uid, email, display_name, avatar_url, language, time_zone, time_zone AS "timeZone"`,
         [displayName || null, email || null, me.id]
       );
 
@@ -399,6 +399,65 @@ meRouter.put('/notification-preferences', async (req, res) => {
   } catch (err) {
     console.error('PUT /notification-preferences error:', err);
     return sendError(res, 500, 'internal', 'Failed to save preferences.');
+  }
+});
+
+// ─────────────────────────────────────────────
+// User locale (LG-3)
+// ─────────────────────────────────────────────
+
+const VALID_LANGUAGES = new Set(['en', 'es', 'fr', 'de']);
+
+meRouter.put('/locale', async (req, res) => {
+  const { language, timeZone } = req.body || {};
+
+  if (language === undefined && timeZone === undefined) {
+    return sendError(res, 400, 'invalidInput', 'At least one of language or timeZone is required.');
+  }
+
+  if (language !== undefined && !VALID_LANGUAGES.has(language)) {
+    return sendError(res, 400, 'languageInvalid', 'Language must be one of: en, es, fr, de.');
+  }
+
+  if (timeZone !== undefined) {
+    let valid = typeof timeZone === 'string' && timeZone.trim().length > 0;
+    if (valid) {
+      try {
+        new Intl.DateTimeFormat('en', { timeZone });
+      } catch {
+        valid = false;
+      }
+    }
+    if (!valid) {
+      return sendError(res, 400, 'timeZoneInvalid', 'Invalid time zone.');
+    }
+  }
+
+  try {
+    const updated = await withTransaction(async (client) => {
+      const me = await upsertUserFromAuth(client, req.auth);
+      const sets = [];
+      const vals = [];
+      if (language !== undefined) {
+        vals.push(language);
+        sets.push(`language = $${vals.length}`);
+      }
+      if (timeZone !== undefined) {
+        vals.push(timeZone);
+        sets.push(`time_zone = $${vals.length}`);
+      }
+      vals.push(me.id);
+      const { rows } = await client.query(
+        `UPDATE users SET ${sets.join(', ')} WHERE id = $${vals.length} RETURNING language, time_zone AS "timeZone"`,
+        vals
+      );
+      return rows[0];
+    });
+
+    return res.json({ language: updated.language, timeZone: updated.timeZone });
+  } catch (err) {
+    console.error('PUT /locale error:', err);
+    return sendError(res, 500, 'internal', 'Failed to update locale.');
   }
 });
 
