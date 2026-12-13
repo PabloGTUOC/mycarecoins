@@ -1,7 +1,9 @@
 # Management Platform (Operator Console) — Plan
 
-> **Status: Phase 2 code done, not deployed** (2026-10-15). Phase 0 research done; console setup (keys,
-> tunnel) still with the owner and runs in parallel.
+> **Status: Phases 1–4 built, not deployed** (2026-12-13). Tested end to end on a local stack
+> (Postgres, Firebase Auth emulator, both APIs) on 2026-12-13. Waiting on the owner's setup (Cloudflare
+> tunnel and Access, RevenueCat and App Store keys, `INTERNAL_API_TOKEN`), then `deploy.sh --admin`
+> and the live RevenueCat and App Store checks. Phase 5 starts after the console is in use.
 > Supersedes the *placement* of the admin console from
 > `docs/admin-family-management-plan.md` Phase 5. That plan's data model, privacy boundary,
 > webhook and entitlement rules stay as they are; this plan moves the console out of the

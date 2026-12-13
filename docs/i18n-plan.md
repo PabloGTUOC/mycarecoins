@@ -121,10 +121,9 @@ Extraction rules:
 
 ### 7. Out of scope for this pass (follow-ups)
 
-- **Push notification texts** are composed by the backend
-  (`backend/src/utils/notify.js`) and will remain English until the
-  backend knows each user's locale — needs a `locale` column on users and
-  translated templates server-side.
+- **Push notification texts**: done in LG-3/LG-4. The app sends its
+  language and time zone, and the backend sends pushes and the invitation
+  email in each user's language.
 - **User-generated content** (task titles, reward names, family names) is
   never translated.
 - The **marketing landing page** SEO copy may eventually want per-locale
