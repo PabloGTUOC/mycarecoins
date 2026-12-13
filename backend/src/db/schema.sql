@@ -414,7 +414,6 @@ CREATE TABLE IF NOT EXISTS device_keys (
 );
 CREATE INDEX IF NOT EXISTS device_keys_user_idx ON device_keys (user_id) WHERE revoked_at IS NULL;
 
-CREATE UNIQUE INDEX IF NOT EXISTS activities_client_ref_uniq
-  ON activities (assigned_to, client_ref) WHERE client_ref IS NOT NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS activities_one_running_per_user
-  ON activities (assigned_to) WHERE running_since IS NOT NULL;
+-- activities_client_ref_uniq and activities_one_running_per_user are created by
+-- scripts/migrate-quick-tasks.sql only: schema.sql runs first, and on an existing
+-- database the activities columns they index do not exist until that migration adds them.
