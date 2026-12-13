@@ -176,10 +176,16 @@ if $WITH_ADMIN; then
     || die "CF_ACCESS_AUD is empty in backend/admin.env"
   grep -q '^CF_ACCESS_TEAM_DOMAIN=.\+' "$REPO_ROOT/backend/admin.env" \
     || die "CF_ACCESS_TEAM_DOMAIN is empty in backend/admin.env"
+  grep -q '^CF_ACCESS_TEAM_DOMAIN=.*<team>' "$REPO_ROOT/backend/admin.env" \
+    && die "CF_ACCESS_TEAM_DOMAIN in backend/admin.env is still the <team> placeholder"
   grep -q '^ADMIN_DB_PASSWORD=.\+' "$REPO_ROOT/backend/admin-db.env" \
     || die "ADMIN_DB_PASSWORD is empty in backend/admin-db.env"
   grep -q '^INTERNAL_API_TOKEN=.\+' "$REPO_ROOT/backend/admin.env" \
     || warn "INTERNAL_API_TOKEN is empty in backend/admin.env (webhook re-process off)"
+  # Compared without printing either value: a mismatch makes every re-process a 404.
+  [[ "$(grep '^INTERNAL_API_TOKEN=' "$REPO_ROOT/backend/admin.env")" \
+     == "$(grep '^INTERNAL_API_TOKEN=' "$REPO_ROOT/backend/.env")" ]] \
+    || warn "INTERNAL_API_TOKEN differs between backend/.env and backend/admin.env (re-process will fail)"
   ok "admin secrets validated (required keys non-empty)"
 fi
 
