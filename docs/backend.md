@@ -144,6 +144,9 @@ perUserLimiter (300 req / 15 min per UID)
 /api/billing       → billingRouter      ← mounted BEFORE requireAuth: the RevenueCat
                                           webhook authenticates by shared secret, not
                                           by Firebase token
+/api/export        → exportRouter       ← mounted BEFORE requireAuth (with exportLimiter,
+                                          20 req/15 min per IP): one-time GDPR export link
+                                          authenticates by its single-use token
 /internal          → internalRouter     ← internal docker network only; shared-secret
                                           (X-Internal-Token); unreachable from outside
 ↓
@@ -383,6 +386,15 @@ No auth. Returns `{ status: 'ok', service: 'carecoins-backend' }`. Used by Docke
 | DELETE | `/api/me/fcm-token` | any | Remove FCM push token |
 | GET | `/api/me/notification-preferences` | any | Load per-category notification preferences |
 | PUT | `/api/me/notification-preferences` | any | Save per-category notification preferences |
+| POST | `/api/me/export-link` | any | Issue a 10-minute single-use link (`{ path, expiresInSeconds }`) for a GDPR data export (rate-limited to 5/hour per user) |
+
+### `/api/export` — One-Time Data Export (GDPR Art. 15 & 20)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/api/export/:token` | none (one-time token) | Consumes the token before running one read-only transaction and returns `carecoins-data-YYYY-MM-DD.json` (`Content-Disposition: attachment`, `Cache-Control: no-store`); unknown, used or expired tokens return `404 exportLinkInvalid` |
+
+**One-time-link design:** `POST /api/me/export-link` stores `{ userId, expiresAt }` in memory (`src/services/exportTokens.js`) for 10 minutes and returns `/api/export/<token>`, which the app opens in the browser — handing the download to the browser avoids adding file-saving packages to the app and works uniformly on web, iOS and Android. `GET /api/export/:token` deletes the token immediately before calling `buildUserExport` (`src/services/exportService.js`), and is mounted before `requireAuth` behind an IP rate limiter (20 req / 15 min).
 
 ---
 

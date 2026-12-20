@@ -76,6 +76,8 @@ The Flutter mobile application maps `code` to an ARB localization key formatted 
 | `eventDetailNotObject` | 400 | — | detail must be an object. |
 | `eventDetailTooLarge` | 400 | — | detail payload too large. |
 | `eventUnknown` | 400 | — | Unknown event name. |
+| `exportLinkInvalid` | 404 | — | This download link is invalid or has expired. |
+| `exportTooMany` | 429 | — | Too many data export requests. Please try again later. |
 | `familyApprovalNotFound` | 404 | — | Pending approval not found. |
 | `familyDeletionAlreadyPending` | 409 | — | A deletion request is already pending for this family. |
 | `familyDeletionRequestNotFound` | 404 | — | Deletion request not found or already processed. |

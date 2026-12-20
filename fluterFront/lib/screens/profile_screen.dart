@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/api_client.dart';
 import '../services/push_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
@@ -258,6 +261,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await app.api.delete('/api/me');
       await app.logout();
     }, l.toastAccountDeleted);
+  }
+
+  Future<void> _downloadMyData() async {
+    final app = context.read<AppState>();
+    final l = AppLocalizations.of(context);
+    await app.runAction(() async {
+      final res = await app.api.post('/api/me/export-link');
+      final path = (res is Map ? res['path'] : null)?.toString() ?? '';
+      if (path.isEmpty) {
+        app.setError(l.exportOpenFailed);
+        return;
+      }
+      final uri = ApiClient.apiBase.isEmpty
+          ? Uri.base.resolve(path)
+          : Uri.parse('${ApiClient.apiBase}$path');
+      bool ok;
+      try {
+        // Web: same tab. The response is an attachment, so the page stays put,
+        // and a new tab opened after the POST would hit popup blockers.
+        ok = kIsWeb
+            ? await launchUrl(uri, webOnlyWindowName: '_self')
+            : await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        ok = false;
+      }
+      if (!ok) {
+        app.setError(l.exportOpenFailed);
+        return;
+      }
+      app.setSuccess(l.toastExportStarted);
+    });
   }
 
   Future<void> _deleteFamily() async {
@@ -788,6 +822,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
           const SizedBox(height: 20),
+          VButton(
+            type: VButtonType.outline,
+            block: true,
+            onPressed: _downloadMyData,
+            child: Text(l.exportDataBtn),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l.exportDataHint,
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 16),
           VButton(
             type: VButtonType.outline,
             block: true,

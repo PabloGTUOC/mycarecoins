@@ -2467,6 +2467,14 @@
   "@srvErrEventUnknown": {
     "description": "Server error: eventUnknown"
   },
+  "srvErrExportLinkInvalid": "This download link is invalid or has expired.",
+  "@srvErrExportLinkInvalid": {
+    "description": "Server error: exportLinkInvalid"
+  },
+  "srvErrExportTooMany": "Too many data export requests. Please try again later.",
+  "@srvErrExportTooMany": {
+    "description": "Server error: exportTooMany"
+  },
   "srvErrFamilyApprovalNotFound": "Pending approval not found.",
   "@srvErrFamilyApprovalNotFound": {
     "description": "Server error: familyApprovalNotFound"
@@ -2916,5 +2924,21 @@
   "devicesWatchNote": "Your Apple Watch uses this iPhone's connection. Open the CareCoins app on the watch after connecting.",
   "@devicesWatchNote": {
     "description": "Footnote explaining watch connectivity through the iPhone"
+  },
+  "exportDataBtn": "Download my data",
+  "@exportDataBtn": {
+    "description": "Button in Me tab to download a GDPR copy of the user's data"
+  },
+  "exportDataHint": "A file with everything CareCoins stores about you.",
+  "@exportDataHint": {
+    "description": "Secondary helper text under the Download my data button"
+  },
+  "toastExportStarted": "Your download has started. The file contains your personal data, so keep it somewhere safe.",
+  "@toastExportStarted": {
+    "description": "Success toast after opening the one-time data export link"
+  },
+  "exportOpenFailed": "Could not start the download in your browser. Please try again.",
+  "@exportOpenFailed": {
+    "description": "Error toast when the browser cannot open the export link (must not include the URL)"
   }
 }

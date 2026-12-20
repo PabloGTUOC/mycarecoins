@@ -109,6 +109,10 @@ String? localizeServerError(
       return l.srvErrEventDetailTooLarge;
     case 'eventUnknown':
       return l.srvErrEventUnknown;
+    case 'exportLinkInvalid':
+      return l.srvErrExportLinkInvalid;
+    case 'exportTooMany':
+      return l.srvErrExportTooMany;
     case 'familyApprovalNotFound':
       return l.srvErrFamilyApprovalNotFound;
     case 'familyDeletionAlreadyPending':

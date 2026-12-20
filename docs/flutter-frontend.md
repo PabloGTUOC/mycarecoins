@@ -174,7 +174,7 @@ Because `IndexedStack` keeps every tab alive, screens are told when they become 
 | `activities_screen.dart` | Tasks tab: template catalogue, creation with a budget-bounded coin slider, budget gauge |
 | `marketplace_screen.dart` | Rewards: store and history in one list; creation in a sheet; redeem asks for confirmation in a sheet |
 | `stats_screen.dart` | Charts, including personal time taken vs. coverage given |
-| `profile_screen.dart` | Account settings, avatar, notification preferences, language, wallet + ledger, family circle, subscription, admin entry |
+| `profile_screen.dart` | Account settings, avatar, notification preferences, language, Download my data (GDPR export), wallet + ledger, family circle, subscription, admin entry |
 | `admin_screen.dart` | Platform registry, plan catalogue, billing and grants — gated on `isPlatformAdmin` |
 
 ---
@@ -308,6 +308,11 @@ The pages themselves are plain HTML in `web/`, so the Flutter build publishes th
 web build point at the same URLs. Both are overridable at build time
 (`--dart-define=PRIVACY_URL=… --dart-define=TERMS_URL=…`), and `test/legal_links_test.dart`
 guards the two ways this breaks quietly: a malformed URL, and a language missing the labels.
+
+In the Me tab (`profile_screen.dart`), directly above the Log out button, an outline **Download my
+data** button lets any signed-in user request a one-time export link (`POST /api/me/export-link`)
+and opens it in the browser with `launchUrl(..., mode: LaunchMode.externalApplication)` (resolving
+against `Uri.base` when `API_BASE` is empty on production web).
 
 ---
 

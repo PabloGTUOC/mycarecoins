@@ -960,6 +960,8 @@
   "srvErrEventDetailNotObject": "detail debe ser un objeto.",
   "srvErrEventDetailTooLarge": "Carga de detail demasiado grande.",
   "srvErrEventUnknown": "Nombre de evento desconocido.",
+  "srvErrExportLinkInvalid": "Este enlace de descarga no es válido o ha caducado.",
+  "srvErrExportTooMany": "Demasiadas solicitudes de descarga de datos. Inténtalo de nuevo más tarde.",
   "srvErrFamilyApprovalNotFound": "Aprobación pendiente no encontrada.",
   "srvErrFamilyDeletionAlreadyPending": "Ya hay una solicitud de eliminación pendiente para esta familia.",
   "srvErrFamilyDeletionRequestNotFound": "Solicitud de eliminación no encontrada o ya procesada.",
@@ -1065,5 +1067,9 @@
   "devicesRemove": "Quitar",
   "devicesRemoveConfirm": "¿Quitar este dispositivo? Dejará de funcionar hasta que lo vuelvas a conectar.",
   "devicesNone": "No hay dispositivos conectados.",
-  "devicesWatchNote": "Tu Apple Watch usa la conexión de este iPhone. Abre la app CareCoins en el reloj después de conectar."
+  "devicesWatchNote": "Tu Apple Watch usa la conexión de este iPhone. Abre la app CareCoins en el reloj después de conectar.",
+  "exportDataBtn": "Descargar mis datos",
+  "exportDataHint": "Un archivo con todo lo que CareCoins guarda sobre ti.",
+  "toastExportStarted": "Tu descarga ha comenzado. El archivo contiene tus datos personales, así que guárdalo en un lugar seguro.",
+  "exportOpenFailed": "No se pudo iniciar la descarga en tu navegador. Inténtalo de nuevo."
 }

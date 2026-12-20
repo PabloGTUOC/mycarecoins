@@ -20,6 +20,7 @@ import { personalTimeRouter } from './routes/personalTime.js';
 import { eventsRouter } from './routes/events.js';
 import { quickRouter } from './routes/quick.js';
 import { internalRouter } from './routes/internal.js';
+import { exportRouter } from './routes/export.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sendError } from './utils/httpError.js';
@@ -86,6 +87,21 @@ const quickLimiter = rateLimit({
   keyGenerator: (req) => 'dk' + req.device.id,
 });
 
+const exportLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    sendError(
+      res,
+      429,
+      'exportTooMany',
+      'Too many data export requests. Please try again later.'
+    );
+  },
+});
+
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'carecoins-backend' });
 });
@@ -95,6 +111,10 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // Provider webhooks authenticate by shared secret, not Firebase — see the
 // router. Covered by the global IP limiter only.
 app.use('/api/billing', billingRouter);
+
+// One-time GDPR data export links authenticate by their single-use token, not
+// a Firebase header, so the browser can download the file directly.
+app.use('/api/export', exportLimiter, exportRouter);
 
 // Internal routes (admin-api calls over internal Docker network, secured by X-Internal-Token).
 app.use('/internal', internalRouter);

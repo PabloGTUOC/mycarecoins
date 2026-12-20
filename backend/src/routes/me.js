@@ -1,10 +1,15 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { withTransaction, pool } from '../db/pool.js';
 import { upsertUserFromAuth, assertActiveMember } from '../db/users.js';
 import { validateBody, string, email, required, positiveInt } from '../middleware/validate.js';
 import { deleteFirebaseUser } from '../middleware/auth.js';
 import { sendError, sendServiceError } from '../utils/httpError.js';
 import { deleteAccount } from '../services/accountService.js';
+import {
+  createExportToken,
+  EXPORT_TOKEN_TTL_SECONDS,
+} from '../services/exportTokens.js';
 import {
   createDeviceKey,
   listDeviceKeys,
@@ -548,6 +553,42 @@ meRouter.delete('/device-keys/:id', async (req, res) => {
   } catch (err) {
     console.error('DELETE /device-keys/:id error:', err);
     return sendError(res, 500, 'internal', 'Failed to revoke device key.');
+  }
+});
+
+// ─────────────────────────────────────────────
+// GDPR data export link (EX1)
+// ─────────────────────────────────────────────
+
+const exportLinkLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.auth.uid,
+  handler: (_req, res) => {
+    sendError(
+      res,
+      429,
+      'exportTooMany',
+      'Too many data export requests. Please try again later.'
+    );
+  },
+});
+
+meRouter.post('/export-link', exportLinkLimiter, async (req, res) => {
+  try {
+    const user = await withTransaction(async (client) =>
+      upsertUserFromAuth(client, req.auth)
+    );
+    const token = createExportToken(user.id);
+    return res.json({
+      path: `/api/export/${token}`,
+      expiresInSeconds: EXPORT_TOKEN_TTL_SECONDS,
+    });
+  } catch (err) {
+    console.error('POST /export-link error:', err);
+    return sendError(res, 500, 'internal', 'Failed to create export link.');
   }
 });
 
