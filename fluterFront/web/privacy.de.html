@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Translation of privacy.html (the reference). Keep in step with it; the same
-  bracketed placeholders apply. Served at /de/privacy by nginx.
+  Translation of privacy.html (the reference, whose header comment lists where
+  each fact comes from). Keep in step with it; the same [FILL: ...] placeholders
+  apply. Served at /de/privacy by nginx.
 -->
 <html lang="de">
 <head>
@@ -31,7 +32,20 @@
   th { color: var(--muted); font-weight: 700; }
   a { color: var(--primary); }
   code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 13.5px; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
   footer { max-width: 720px; margin: 20px auto 0; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 48px; }
+    main { padding: 20px; }
+    /* Each row becomes a block, each cell labelled with its column header. */
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr:first-child { display: none; }
+    tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+    td { border: 0; padding: 2px 0; }
+    td:first-child { font-weight: 700; }
+    td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+  }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #0F172A; --surface: #131C2E; --border: #263149; --ink: #E8ECF4; --muted: #94A3B8; }
   }
@@ -40,68 +54,109 @@
 <body>
 <main>
   <h1>Datenschutzerklärung</h1>
-  <p class="updated">CareCoins · Zuletzt aktualisiert: [DATE]</p>
+  <p class="updated">CareCoins · Zuletzt aktualisiert: [FILL: DATE]</p>
 
-  <p><strong>[LEGAL ENTITY NAME]</strong> („wir“) betreibt CareCoins, eine App, die einem
-  Haushalt hilft, Pflegearbeit fair zu teilen. Diese Erklärung beschreibt, was die App speichert,
-  warum und wer es sonst noch sieht. Fragen: <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
+  <p>CareCoins ist eine App, mit der ein Haushalt Sorgearbeit fair verteilt. Diese Erklärung
+  beschreibt, was die App speichert, wozu, auf welcher Rechtsgrundlage, wer die Daten sonst
+  erhält, wie lange sie aufbewahrt werden und welche Rechte du nach der
+  Datenschutz-Grundverordnung der EU (DSGVO) hast.</p>
 
-  <h2>Was wir speichern</h2>
+  <h2>Verantwortlicher</h2>
+  <p>Verantwortlich ist <strong>[FILL: LEGAL ENTITY NAME]</strong>, [FILL: POSTAL ADDRESS]
+  („wir“). Für alle Fragen zu deinen Daten schreib an
+  <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a>.</p>
+
+  <h2>Was wir speichern, wozu und auf welcher Grundlage</h2>
   <table>
-    <tr><th>Daten</th><th>Zweck</th></tr>
-    <tr><td>E-Mail-Adresse, Anzeigename und Profilfoto, falls du eines hochlädst</td><td>Um dich zu erkennen und zu zeigen, wer was gemacht hat</td></tr>
-    <tr><td>Deine Familie, deine Rolle darin, dein Spitzname und dein Münzguthaben</td><td>Für den gemeinsamen Haushalt</td></tr>
-    <tr><td>Die Menschen, die du betreust: Name und Art, die du eingibst (Kind, älterer Angehöriger, Haustier)</td><td>Um die Betreuung um sie herum zu planen</td></tr>
-    <tr><td>Aktivitäten, Abwesenheiten und Anfragen für Auszeiten: Titel, Notizen, Zeiten, wem sie gehören</td><td>Die Kernfunktion der App</td></tr>
-    <tr><td>Münzbuchungen</td><td>Damit das Kontobuch nachprüfbar ist</td></tr>
-    <tr><td>Belohnungen, die du anlegst und einlöst</td><td>Der Familienladen</td></tr>
-    <tr><td>Anmeldeverlauf mit IP-Adresse, Geräte- oder Browserbeschreibung und Zeitstempeln</td><td>Kontosicherheit</td></tr>
-    <tr><td>Push-Token jedes Geräts und deine Einstellungen je Kategorie</td><td>Um nur die Benachrichtigungen zu senden, die du willst</td></tr>
-    <tr><td>Widgets und Uhren, die du verbindest: ein Geräteschlüssel, sein Name und wann er zuletzt genutzt wurde</td><td>Damit Widget und Uhr deine Aufgaben zeigen und für dich erfassen können</td></tr>
-    <tr><td>Ereignisse aus Einführung und Rundgang</td><td>Um zu sehen, welche Erklärungen nicht funktionieren, und sie zu verbessern</td></tr>
-    <tr><td>Abostatus</td><td>Um bezahlte Funktionen freizuschalten</td></tr>
+    <tr><th>Daten</th><th>Wozu</th><th>Rechtsgrundlage</th></tr>
+    <tr><td data-label="Daten">E-Mail-Adresse, Anzeigename, Profilfoto (falls hochgeladen), Sprache und Zeitzone</td><td data-label="Wozu">Dein Konto; zeigen, wer was erledigt hat; Nachrichten in deiner Sprache zur richtigen Zeit</td><td data-label="Rechtsgrundlage">Vertrag (Art. 6 Abs. 1 lit. b)</td></tr>
+    <tr><td data-label="Daten">Deine Familie, deine Rolle und dein Spitzname darin, dein Münzguthaben</td><td data-label="Wozu">Den gemeinsamen Haushalt führen</td><td data-label="Rechtsgrundlage">Vertrag</td></tr>
+    <tr><td data-label="Daten">Die Menschen, für die du sorgst: Name und Art, die du eingibst (Kind, älterer Angehöriger, Haustier)</td><td data-label="Wozu">Die Betreuung um sie herum planen</td><td data-label="Rechtsgrundlage">Vertrag; siehe „Gesundheitsinformationen“ unten</td></tr>
+    <tr><td data-label="Daten">Aktivitäten, Abwesenheiten und Anfragen für persönliche Zeit: Titel, Notizen, Zeiten, wem sie gehören</td><td data-label="Wozu">Die Kernfunktion der App</td><td data-label="Rechtsgrundlage">Vertrag</td></tr>
+    <tr><td data-label="Daten">Münzbuchungen sowie die Belohnungen, die du anlegst und einlöst</td><td data-label="Wozu">Das Familienkonto und der Familienshop</td><td data-label="Rechtsgrundlage">Vertrag</td></tr>
+    <tr><td data-label="Daten">E-Mail-Adressen, an die du Einladungen schickst</td><td data-label="Wozu">Die Einladung zustellen</td><td data-label="Rechtsgrundlage">Vertrag (deiner) und unser berechtigtes Interesse an der Zustellung (Art. 6 Abs. 1 lit. f)</td></tr>
+    <tr><td data-label="Daten">Anmeldeverlauf: IP-Adresse, Geräte- oder Browserbeschreibung, Zeiten</td><td data-label="Wozu">Konten schützen, fremde Anmeldungen erkennen</td><td data-label="Rechtsgrundlage">Berechtigtes Interesse (Art. 6 Abs. 1 lit. f)</td></tr>
+    <tr><td data-label="Daten">Push-Tokens und deine Benachrichtigungseinstellungen je Kategorie</td><td data-label="Wozu">Nur die Benachrichtigungen senden, die du eingeschaltet hast</td><td data-label="Rechtsgrundlage">Einwilligung (Art. 6 Abs. 1 lit. a), die du mit dem Erlauben von Benachrichtigungen gibst; widerrufbar in der App oder in den Geräteeinstellungen</td></tr>
+    <tr><td data-label="Daten">Verbundene Widgets und Uhren: ein Geräteschlüssel, sein Name, wann er zuletzt genutzt wurde</td><td data-label="Wozu">Deine Aufgaben dort anzeigen und erfassen</td><td data-label="Rechtsgrundlage">Vertrag</td></tr>
+    <tr><td data-label="Daten">Ereignisse aus Einführung und Rundgängen (welche Hilfeseiten geöffnet oder übersprungen wurden)</td><td data-label="Wozu">Erklärungen finden, die nicht funktionieren, und sie verbessern</td><td data-label="Rechtsgrundlage">Berechtigtes Interesse; du kannst jederzeit widersprechen</td></tr>
+    <tr><td data-label="Daten">Abostatus (Tarif, Verlängerungsdatum, Store)</td><td data-label="Wozu">Bezahlfunktionen freischalten</td><td data-label="Rechtsgrundlage">Vertrag</td></tr>
+    <tr><td data-label="Daten">Serverprotokolle, die IP-Adressen enthalten</td><td data-label="Wozu">Den Dienst stabil und sicher betreiben</td><td data-label="Rechtsgrundlage">Berechtigtes Interesse</td></tr>
   </table>
+  <p>Für ein Konto brauchen wir deine E-Mail-Adresse; alles andere ist freiwillig. Wir treffen
+  keine automatisierten Entscheidungen über dich.</p>
+  <p><strong>Wir nutzen keine Werbe-, Analyse- oder Tracking-Werkzeuge und verkaufen oder teilen
+  deine Daten nicht zu Werbezwecken.</strong></p>
 
-  <p><strong>Wir verwenden keine Werbe- oder Tracking-SDKs und verkaufen oder teilen deine Daten
-  nicht für Werbezwecke.</strong></p>
+  <h2>Gesundheitsinformationen</h2>
+  <p>CareCoins ist ein Planungswerkzeug, keine Patientenakte. Bitte gib keine Diagnosen,
+  Medikamente oder andere medizinische Angaben ein. Ein Aufgabentitel oder eine Notiz kann
+  trotzdem etwas über die Gesundheit eines Menschen verraten (zum Beispiel „Arzttermin“); wir
+  nutzen das nur für den gemeinsamen Kalender deiner Familie, nur deine Familie sieht es, und du
+  kannst es jederzeit ändern oder löschen.</p>
 
-  <h2>Kinder und andere Personen, die du hinzufügst</h2>
-  <p>CareCoins richtet sich an Erwachsene, die Betreuung organisieren. Die Menschen, die du
-  betreust, gibst du als Einträge deiner Familie ein: einen Namen und eine Art. Sie haben kein
-  Konto und können sich nicht anmelden. Gib nur ein, was die Planung braucht, und nur für
-  Menschen, für die du verantwortlich bist.</p>
+  <h2>Alter und die Menschen, die du hinzufügst</h2>
+  <p>Du musst mindestens 16 Jahre alt sein, um ein Konto anzulegen. Die Menschen, für die du
+  sorgst, sind Einträge in deiner Familie: ein Name und eine Art. Sie haben kein Konto und
+  können sich nicht anmelden. Füge nur Menschen hinzu, für die du verantwortlich bist, und nur
+  das, was für die Planung nötig ist.</p>
 
-  <h2>Wer es sonst noch sieht</h2>
-  <p>Alles, was du eingibst, sehen die anderen Mitglieder deiner Familie in der App: Darum geht
-  es. Darüber hinaus verarbeiten folgende Dienste Daten:</p>
+  <h2>Wer die Daten sonst erhält</h2>
+  <p>Alles, was du eingibst, sehen die anderen Mitglieder deiner Familie in der App: Dafür ist
+  sie da. Darüber hinaus verarbeiten diese Dienste Daten in unserem Auftrag, auf Grundlage von
+  Auftragsverarbeitungsverträgen:</p>
   <table>
     <tr><th>Dienst</th><th>Was er verarbeitet</th></tr>
-    <tr><td>Google Firebase</td><td>Anmeldung und Zustellung von Push-Benachrichtigungen</td></tr>
-    <tr><td>Resend</td><td>Versand von Einladungen und Konto-E-Mails</td></tr>
-    <tr><td>RevenueCat, mit Apple und Google</td><td>Abokäufe und ihr Status. Zahlungsdaten gehen an den App-Store, nie an uns; wir sehen deine Karte nie</td></tr>
-    <tr><td>[HOSTING PROVIDER]</td><td>Betreibt die Server und die Datenbank</td></tr>
+    <tr><td data-label="Dienst">Google Firebase (Google)</td><td data-label="Was er verarbeitet">Die Anmeldung, auch „Mit Google anmelden“, wenn du das wählst, und die Zustellung von Push-Benachrichtigungen</td></tr>
+    <tr><td data-label="Dienst">Resend</td><td data-label="Was er verarbeitet">Den Versand von Einladungs- und Konto-E-Mails</td></tr>
+    <tr><td data-label="Dienst">RevenueCat</td><td data-label="Was er verarbeitet">Den Abostatus. Apple und Google wickeln die Zahlung als eigene Verantwortliche nach ihren eigenen Datenschutzerklärungen ab; deine Karte sehen wir nie</td></tr>
+    <tr><td data-label="Dienst">Cloudflare</td><td data-label="Was er verarbeitet">Die sichere Auslieferung der Website und des App-Verkehrs (sieht IP-Adressen)</td></tr>
+    <tr><td data-label="Dienst">[FILL: HOSTING PROVIDER]</td><td data-label="Was er verarbeitet">Den Betrieb der Server und der Datenbank</td></tr>
   </table>
+  <p>Einige dieser Unternehmen haben ihren Sitz in den USA. Verlassen Daten die EU/den EWR,
+  schützt sie das EU-US Data Privacy Framework, wenn das Unternehmen danach zertifiziert ist,
+  andernfalls die Standardvertragsklauseln der Europäischen Kommission. Eine Kopie der
+  geltenden Garantien bekommst du auf Anfrage.</p>
 
-  <h2>Wo und wie lange</h2>
-  <p>Die Daten werden [WHERE, e.g. on servers in the EU] gespeichert, solange deine Familie aktiv
-  ist. Wenn du dein Konto löschst, werden dein Profil, dein Anmeldeverlauf, die Push-Token deiner
-  Geräte, deine Benachrichtigungseinstellungen und deine verbundenen Widgets und Uhren gelöscht.
-  Bereits erledigte Aktivitäten bleiben im Verlauf deiner Familie unter „Gelöschter Nutzer“, damit
-  die Guthaben der anderen Mitglieder stimmen. Das Löschen einer Familie erfordert die Zustimmung
-  aller Betreuenden und entfernt ihre Aktivitäten, Belohnungen und ihr Kontobuch. Familien, die
-  lange inaktiv sind, werden benachrichtigt und dann gelöscht. Sicherungen werden innerhalb von
-  [N] Tagen bereinigt.</p>
+  <h2>Cookies und Speicherung auf deinem Gerät</h2>
+  <p>Wir setzen keine Cookies und laden keine Tracker von Dritten. Schriften und Programmdateien
+  der Website kommen von unserem eigenen Server. Die App speichert auf deinem Gerät nur, was sie
+  zum Funktionieren braucht: deine Anmeldesitzung, deine Sprachwahl und, wenn du
+  Benachrichtigungen einschaltest oder ein Widget oder eine Uhr verbindest, den Token oder
+  Schlüssel dafür. All das ist für den von dir gewünschten Dienst unbedingt erforderlich, daher
+  ist kein Einwilligungsbanner nötig. Abmelden oder Kontolöschung entfernt es.</p>
+
+  <h2>Wie lange wir Daten aufbewahren</h2>
+  <ul>
+    <li>Konto- und Familiendaten: solange dein Konto und deine Familie bestehen.</li>
+    <li>Anmeldeverlauf: 90 Tage.</li>
+    <li>Serverprotokolle: werden automatisch rotiert und spätestens nach wenigen Wochen
+    überschrieben.</li>
+    <li>Familien, die 365 Tage inaktiv sind, werden benachrichtigt und 30 Tage später gelöscht,
+    wenn niemand zurückkehrt.</li>
+    <li>Sicherungskopien: 30 Tage, danach werden sie gelöscht.</li>
+  </ul>
+  <p>Wenn du dein Konto löschst, werden dein Profil, dein Anmeldeverlauf, deine Push-Tokens,
+  deine Benachrichtigungseinstellungen, deine Einführungsereignisse sowie verbundene Widgets
+  und Uhren entfernt. Bereits erledigte Aktivitäten bleiben im Verlauf deiner Familie als
+  „Gelöschter Nutzer“, damit die Guthaben der anderen weiterhin stimmen. Eine Familie zu
+  löschen erfordert die Zustimmung aller ihrer Betreuenden und entfernt ihre Aktivitäten,
+  Belohnungen und Buchungen.</p>
+  <p>Die Daten liegen auf Servern in [FILL: COUNTRY].</p>
 
   <h2>Deine Rechte</h2>
-  <p>Du kannst deine Angaben in der App im Tab „Ich“ ansehen und korrigieren und
-  dort dein Konto löschen. Für eine Kopie deiner Daten oder andere Anfragen nach geltendem
-  Datenschutzrecht schreib an <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>. Du kannst
-  dich außerdem bei deiner Datenschutzaufsichtsbehörde beschweren [NAME IT FOR YOUR JURISDICTION].</p>
+  <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
+  Datenübertragbarkeit sowie das Recht, einer Verarbeitung auf Grundlage berechtigter
+  Interessen zu widersprechen. Beruht eine Verarbeitung auf deiner Einwilligung, kannst du sie
+  jederzeit widerrufen; die bis dahin erfolgte Verarbeitung bleibt davon unberührt.</p>
+  <p>Deine Angaben kannst du in der App im Tab Ich ansehen und korrigieren und dort auch dein
+  Konto löschen. Für alles andere, auch eine Kopie deiner Daten, schreib an
+  <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a>; wir antworten innerhalb
+  eines Monats. Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren,
+  insbesondere an deinem Wohnort; für uns zuständig ist [FILL: SUPERVISORY AUTHORITY].</p>
 
   <h2>Änderungen</h2>
-  <p>Ändert sich diese Erklärung wesentlich, sagen wir das in der App, bevor die Änderung
-  wirksam wird. Das Datum oben entspricht immer der aktuellen Fassung.</p>
-  <p class="updated">Dies ist eine Übersetzung. Im Zweifel gilt die <a href="/privacy">englische Fassung</a>.</p>
+  <p>Ändert sich diese Erklärung wesentlich, weisen wir in der App darauf hin, bevor die Änderung
+  wirksam wird. Das Datum oben gibt immer die aktuelle Fassung an.</p>
 </main>
 <footer>CareCoins · <a href="/de/terms">Nutzungsbedingungen</a></footer>
 </body>

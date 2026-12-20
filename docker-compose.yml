@@ -1,5 +1,15 @@
+# Container logs include visitors' IP addresses (nginx access logs), so they are
+# rotated by size instead of growing until the next deploy. The privacy policy
+# says logs are kept only briefly; keep the two in step.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
+    logging: *logging
     image: postgres:16
     environment:
       POSTGRES_USER: carecoins
@@ -15,6 +25,7 @@ services:
       retries: 10
 
   db-init:
+    logging: *logging
     build: ./backend
     environment:
       DATABASE_URL: postgres://carecoins:carecoins@postgres:5432/carecoins
@@ -27,6 +38,7 @@ services:
     command: npm run db:init
 
   admin-api:
+    logging: *logging
     build: ./backend
     command: node src/admin/server.js
     profiles: [admin]
@@ -50,6 +62,7 @@ services:
       - admin
 
   admin-web:
+    logging: *logging
     build: ./adminFront
     profiles: [admin]
     depends_on:
@@ -63,6 +76,7 @@ services:
       - admin
 
   cloudflared:
+    logging: *logging
     image: cloudflare/cloudflared:2026.10.1
     command: tunnel --no-autoupdate run
     profiles: [admin]
@@ -74,6 +88,7 @@ services:
       - admin
 
   backend:
+    logging: *logging
     build: ./backend
     environment:
       DATABASE_URL: postgres://carecoins:carecoins@postgres:5432/carecoins
@@ -98,6 +113,7 @@ services:
   # Flutter web build served by nginx, which also proxies /api and /uploads
   # to the backend. Firebase web config is compiled into the app — no build args.
   frontend:
+    logging: *logging
     build:
       context: ./fluterFront
     depends_on:

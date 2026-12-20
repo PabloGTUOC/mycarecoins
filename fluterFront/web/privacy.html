@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <!--
-  DRAFT: not legal advice, and not ready to publish as-is.
+  Privacy policy. The facts in it were checked against the code on 2026-12-20,
+  so change these together with it:
+    - what is stored: backend/src/db/schema.sql
+    - sign-in history kept 90 days: backend/src/services/loginHistoryRetention.js
+    - inactive families 365 + 30 days: backend/scripts/retention-sweep.js
+    - backups 30 days: DEPLOY_BACKUP_DAYS in scripts/deploy.sh
+    - logs rotated: x-logging in docker-compose.yml
+    - nothing loaded from Google by the website: fluterFront/tool/self_host_web_resources.sh
 
-  The factual sections (what is stored, which processors receive it) were
-  written from the actual database schema in backend/src/db/schema.sql and are
-  accurate as of 2026-08-28. The bracketed placeholders must be filled in, and
-  the whole document should be reviewed by someone qualified, before this URL
-  goes on a store listing.
+  Before publishing: fill in every [FILL: ...] (deploy.sh warns while any
+  remain), and have the whole page reviewed by someone qualified. Open questions
+  for that review: the Art. 9 position on care notes (possible health data about
+  people who have no account), and each processor's transfer mechanism (Data
+  Privacy Framework certification or standard contractual clauses).
 
   Served from fluterFront/web/, so it is published with the web build at
   /privacy.html; nginx also maps the extensionless /privacy to it.
@@ -39,7 +46,20 @@
   th { color: var(--muted); font-weight: 700; }
   a { color: var(--primary); }
   code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 13.5px; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
   footer { max-width: 720px; margin: 20px auto 0; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 48px; }
+    main { padding: 20px; }
+    /* Each row becomes a block, each cell labelled with its column header. */
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr:first-child { display: none; }
+    tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+    td { border: 0; padding: 2px 0; }
+    td:first-child { font-weight: 700; }
+    td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+  }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #0F172A; --surface: #131C2E; --border: #263149; --ink: #E8ECF4; --muted: #94A3B8; }
   }
@@ -48,61 +68,101 @@
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="updated">CareCoins · Last updated [DATE]</p>
+  <p class="updated">CareCoins · Last updated [FILL: DATE]</p>
 
-  <p><strong>[LEGAL ENTITY NAME]</strong> (“we”) operates CareCoins, an app that helps a
-  household share caregiving work fairly. This policy explains what the app stores, why, and
-  who else sees it. Questions: <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
+  <p>CareCoins is an app that helps a household share caregiving work fairly. This policy
+  explains what it stores, why, on what legal basis, who else receives it, how long it is
+  kept, and your rights under the EU General Data Protection Regulation (GDPR).</p>
 
-  <h2>What we store</h2>
+  <h2>Who is responsible</h2>
+  <p>The controller is <strong>[FILL: LEGAL ENTITY NAME]</strong>, [FILL: POSTAL ADDRESS]
+  (“we”). For anything about your data, write to
+  <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a>.</p>
+
+  <h2>What we store, why, and on what basis</h2>
   <table>
-    <tr><th>Data</th><th>Why</th></tr>
-    <tr><td>Email address, display name, and profile photo if you upload one</td><td>To identify you and show who did what</td></tr>
-    <tr><td>Your family, your role in it, your nickname, and your coin balance</td><td>To run the shared household</td></tr>
-    <tr><td>The people you care for: the name and type you enter (child, elderly relative, pet)</td><td>To schedule care around them</td></tr>
-    <tr><td>Activities, absences and personal-time requests: titles, notes, times, who they belong to</td><td>The core function of the app</td></tr>
-    <tr><td>Coin transactions</td><td>So the ledger is auditable</td></tr>
-    <tr><td>Rewards you create and redeem</td><td>The family store</td></tr>
-    <tr><td>Sign-in history, including IP address, device/browser description and timestamps</td><td>Account security</td></tr>
-    <tr><td>Push notification tokens for each device, and your per-category preferences</td><td>To send only the notifications you asked for</td></tr>
-    <tr><td>Widgets and watches you connect: a device key, its name and when it was last used</td><td>So the widget and watch can show your tasks and record them for you</td></tr>
-    <tr><td>Onboarding and tour events</td><td>To see which explanations are not working, and fix them</td></tr>
-    <tr><td>Subscription status</td><td>To unlock paid features</td></tr>
+    <tr><th>Data</th><th>Why</th><th>Legal basis</th></tr>
+    <tr><td data-label="Data">Email address, display name, profile photo if you upload one, language and time zone</td><td data-label="Why">Your account; showing who did what; messages in your language at the right time</td><td data-label="Legal basis">Contract (Art. 6(1)(b))</td></tr>
+    <tr><td data-label="Data">Your family, your role and nickname in it, your coin balance</td><td data-label="Why">Running the shared household</td><td data-label="Legal basis">Contract</td></tr>
+    <tr><td data-label="Data">The people you care for: the name and type you enter (child, elderly relative, pet)</td><td data-label="Why">Scheduling care around them</td><td data-label="Legal basis">Contract; see “Health information” below</td></tr>
+    <tr><td data-label="Data">Activities, absences and personal-time requests: titles, notes, times, who they belong to</td><td data-label="Why">The core function of the app</td><td data-label="Legal basis">Contract</td></tr>
+    <tr><td data-label="Data">Coin transactions and the rewards you create and redeem</td><td data-label="Why">The family ledger and store</td><td data-label="Legal basis">Contract</td></tr>
+    <tr><td data-label="Data">Email addresses you send invitations to</td><td data-label="Why">Sending the invitation</td><td data-label="Legal basis">Contract (yours), and our legitimate interest in delivering it (Art. 6(1)(f))</td></tr>
+    <tr><td data-label="Data">Sign-in history: IP address, device or browser description, times</td><td data-label="Why">Protecting accounts, spotting sign-ins you did not make</td><td data-label="Legal basis">Legitimate interest (Art. 6(1)(f))</td></tr>
+    <tr><td data-label="Data">Push notification tokens and your per-category notification settings</td><td data-label="Why">Sending only the notifications you turned on</td><td data-label="Legal basis">Consent (Art. 6(1)(a)), given when you allow notifications; withdraw it in the app or in your device settings</td></tr>
+    <tr><td data-label="Data">Widgets and watches you connect: a device key, its name, when it was last used</td><td data-label="Why">Showing and recording your tasks from them</td><td data-label="Legal basis">Contract</td></tr>
+    <tr><td data-label="Data">Onboarding and tour events (which help screens were opened or skipped)</td><td data-label="Why">Finding explanations that do not work, and fixing them</td><td data-label="Legal basis">Legitimate interest; you can object at any time</td></tr>
+    <tr><td data-label="Data">Subscription status (plan, renewal date, store)</td><td data-label="Why">Unlocking paid features</td><td data-label="Legal basis">Contract</td></tr>
+    <tr><td data-label="Data">Server logs, which include IP addresses</td><td data-label="Why">Keeping the service running and secure</td><td data-label="Legal basis">Legitimate interest</td></tr>
   </table>
+  <p>You need to give us your email address to have an account; everything else is up to you.
+  We make no decisions about you by automated means.</p>
+  <p><strong>We do not use advertising, analytics or tracking tools, and we do not sell or
+  share your data for advertising.</strong></p>
 
-  <p><strong>We do not use advertising or tracking SDKs, and we do not sell or share your
-  data for advertising.</strong></p>
+  <h2>Health information</h2>
+  <p>CareCoins is a scheduling tool, not a health record. Please do not enter diagnoses,
+  medication or other medical details. A task title or note can still say something about
+  someone's health (for example “doctor's appointment”); we use it only to run your family's
+  shared calendar, it is visible only to your family, and you can change or delete it at any
+  time.</p>
 
-  <h2>Children and other people you add</h2>
-  <p>CareCoins is for adults coordinating care. The people you care for are entered by you as
-  entries on your family: a name and a type. They do not have accounts and cannot sign in.
-  Only enter what you need for scheduling, and only for people you are responsible for.</p>
+  <h2>Age, and the people you add</h2>
+  <p>You must be at least 16 to create an account. The people you care for are entries you
+  create on your family: a name and a type. They do not have accounts and cannot sign in. Only
+  add people you are responsible for, and only what you need for scheduling.</p>
 
-  <h2>Who else sees it</h2>
+  <h2>Who else receives it</h2>
   <p>Everything you enter is visible to the other members of your family in the app: that is
-  the point of it. Beyond them, data is processed by:</p>
+  the point of it. Beyond them, these services process data for us, under data processing
+  agreements:</p>
   <table>
     <tr><th>Service</th><th>What it handles</th></tr>
-    <tr><td>Google Firebase</td><td>Sign-in, and delivery of push notifications</td></tr>
-    <tr><td>Resend</td><td>Sending invitation and account emails</td></tr>
-    <tr><td>RevenueCat, with Apple and Google</td><td>Subscription purchases and their status. Payment details go to the app store, never to us; we never see your card</td></tr>
-    <tr><td>[HOSTING PROVIDER]</td><td>Runs the servers and the database</td></tr>
+    <tr><td data-label="Service">Google Firebase (Google)</td><td data-label="What it handles">Sign-in, including Sign in with Google if you choose it, and delivering push notifications</td></tr>
+    <tr><td data-label="Service">Resend</td><td data-label="What it handles">Sending invitation and account emails</td></tr>
+    <tr><td data-label="Service">RevenueCat</td><td data-label="What it handles">Subscription status. Apple and Google handle the payment itself as independent controllers under their own privacy policies; we never see your card</td></tr>
+    <tr><td data-label="Service">Cloudflare</td><td data-label="What it handles">Delivering the website and app traffic securely (it sees IP addresses)</td></tr>
+    <tr><td data-label="Service">[FILL: HOSTING PROVIDER]</td><td data-label="What it handles">Running the servers and the database</td></tr>
   </table>
+  <p>Some of these companies are based in the United States. Where data leaves the EU/EEA, it
+  is protected by the EU–US Data Privacy Framework where the company is certified under it,
+  and otherwise by the European Commission's standard contractual clauses. Ask us for a copy of
+  the safeguards that apply.</p>
 
-  <h2>Where it is kept, and for how long</h2>
-  <p>Data is held [WHERE, e.g. on servers in the EU] for as long as your family is active.
-  Deleting your account removes your profile, your sign-in history, your devices' push
-  tokens, your notification settings and your connected widgets and watches. Activities you
-  already did stay in your family's history under “Deleted User”, so the other members' coin
-  balances still add up. Deleting a family requires every caregiver in it to agree, and removes that family's
-  activities, rewards and ledger. Families that go inactive for a long period are notified and
-  then deleted. Backups are purged within [N] days.</p>
+  <h2>Cookies and storage on your device</h2>
+  <p>We set no cookies and load no third-party trackers. The fonts and program files the
+  website needs come from our own server. The app keeps only what it needs to work on your
+  device: your sign-in session, your language choice, and, if you turn on notifications or
+  connect a widget or watch, the token or key that makes them work. All of this is strictly
+  necessary for the service you asked for, so no consent banner is needed. Signing out or
+  deleting your account removes it.</p>
+
+  <h2>How long we keep it</h2>
+  <ul>
+    <li>Account and family data: as long as your account and family exist.</li>
+    <li>Sign-in history: 90 days.</li>
+    <li>Server logs: rotated automatically and overwritten within a few weeks at most.</li>
+    <li>Families inactive for 365 days are notified, and deleted 30 days later if nobody
+    returns.</li>
+    <li>Backups: 30 days, after which they are deleted.</li>
+  </ul>
+  <p>Deleting your account removes your profile, sign-in history, push tokens, notification
+  settings, onboarding events and connected widgets and watches. Activities you already did
+  stay in your family's history under “Deleted User”, so the other members' coin balances
+  still add up. Deleting a family requires every caregiver in it to agree, and removes its
+  activities, rewards and ledger.</p>
+  <p>Data is stored on servers in [FILL: COUNTRY].</p>
 
   <h2>Your rights</h2>
-  <p>You can view and correct your details in the app under the Me tab, and delete your
-  account there. For a copy of your data, or any other request under applicable data
-  protection law, write to <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>. You may also
-  complain to your local data protection authority [NAME IT FOR YOUR JURISDICTION].</p>
+  <p>You have the right to access your data, to correct it, to have it deleted, to restrict
+  how it is used, to receive it in a portable format, and to object to processing based on
+  legitimate interest. Where processing is based on consent, you can withdraw it at any time
+  without affecting what happened before.</p>
+  <p>You can view and correct your details in the app under the Me tab, and delete your account
+  there. For anything else, including a copy of your data, write to
+  <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a>; we answer within one
+  month. You can also complain to a data protection authority, in particular the one where you
+  live; ours is [FILL: SUPERVISORY AUTHORITY].</p>
 
   <h2>Changes</h2>
   <p>If this policy changes materially we will say so in the app before the change takes

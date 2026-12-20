@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Translation of privacy.html (the reference). Keep in step with it; the same
-  bracketed placeholders apply. Served at /es/privacy by nginx.
+  Translation of privacy.html (the reference, whose header comment lists where
+  each fact comes from). Keep in step with it; the same [FILL: ...] placeholders
+  apply. Served at /es/privacy by nginx.
 -->
 <html lang="es">
 <head>
@@ -31,7 +32,20 @@
   th { color: var(--muted); font-weight: 700; }
   a { color: var(--primary); }
   code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 13.5px; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
   footer { max-width: 720px; margin: 20px auto 0; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 48px; }
+    main { padding: 20px; }
+    /* Each row becomes a block, each cell labelled with its column header. */
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr:first-child { display: none; }
+    tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+    td { border: 0; padding: 2px 0; }
+    td:first-child { font-weight: 700; }
+    td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+  }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #0F172A; --surface: #131C2E; --border: #263149; --ink: #E8ECF4; --muted: #94A3B8; }
   }
@@ -40,68 +54,109 @@
 <body>
 <main>
   <h1>Política de privacidad</h1>
-  <p class="updated">CareCoins · Última actualización: [DATE]</p>
+  <p class="updated">CareCoins · Última actualización: [FILL: DATE]</p>
 
-  <p><strong>[LEGAL ENTITY NAME]</strong> («nosotros») gestiona CareCoins, una app que ayuda a
-  un hogar a repartir los cuidados de forma justa. Esta política explica qué guarda la app, por
-  qué y quién más lo ve. Preguntas: <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
+  <p>CareCoins es una aplicación que ayuda a un hogar a repartir de forma justa el trabajo de
+  cuidados. Esta política explica qué datos guarda, para qué, con qué base jurídica, quién más
+  los recibe, cuánto tiempo se conservan y qué derechos tienes según el Reglamento General de
+  Protección de Datos de la UE (RGPD).</p>
 
-  <h2>Qué guardamos</h2>
+  <h2>Responsable</h2>
+  <p>El responsable del tratamiento es <strong>[FILL: LEGAL ENTITY NAME]</strong>,
+  [FILL: POSTAL ADDRESS] («nosotros»). Para cualquier cuestión sobre tus datos, escribe a
+  <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a>.</p>
+
+  <h2>Qué guardamos, para qué y con qué base</h2>
   <table>
-    <tr><th>Datos</th><th>Para qué</th></tr>
-    <tr><td>Correo electrónico, nombre visible y foto de perfil si subes una</td><td>Para identificarte y mostrar quién hizo qué</td></tr>
-    <tr><td>Tu familia, tu rol en ella, tu apodo y tu saldo de monedas</td><td>Para gestionar el hogar compartido</td></tr>
-    <tr><td>Las personas que cuidas: el nombre y el tipo que introduces (niño, familiar mayor, mascota)</td><td>Para organizar los cuidados en torno a ellas</td></tr>
-    <tr><td>Actividades, ausencias y solicitudes de tiempo personal: títulos, notas, horas y a quién pertenecen</td><td>La función principal de la app</td></tr>
-    <tr><td>Movimientos de monedas</td><td>Para que el registro se pueda revisar</td></tr>
-    <tr><td>Recompensas que creas y canjeas</td><td>La tienda familiar</td></tr>
-    <tr><td>Historial de inicios de sesión, con dirección IP, descripción del dispositivo o navegador y fecha y hora</td><td>Seguridad de la cuenta</td></tr>
-    <tr><td>Tokens de notificaciones push de cada dispositivo y tus preferencias por categoría</td><td>Para enviarte solo las notificaciones que pediste</td></tr>
-    <tr><td>Widgets y relojes que conectas: una clave de dispositivo, su nombre y cuándo se usó por última vez</td><td>Para que el widget y el reloj muestren tus tareas y las registren por ti</td></tr>
-    <tr><td>Eventos de bienvenida y del recorrido guiado</td><td>Para ver qué explicaciones no funcionan y mejorarlas</td></tr>
-    <tr><td>Estado de la suscripción</td><td>Para desbloquear las funciones de pago</td></tr>
+    <tr><th>Datos</th><th>Para qué</th><th>Base jurídica</th></tr>
+    <tr><td data-label="Datos">Correo electrónico, nombre visible, foto de perfil si la subes, idioma y zona horaria</td><td data-label="Para qué">Tu cuenta; mostrar quién hizo qué; mensajes en tu idioma y a la hora adecuada</td><td data-label="Base jurídica">Contrato (art. 6.1.b)</td></tr>
+    <tr><td data-label="Datos">Tu familia, tu rol y apodo en ella, tu saldo de monedas</td><td data-label="Para qué">Gestionar el hogar compartido</td><td data-label="Base jurídica">Contrato</td></tr>
+    <tr><td data-label="Datos">Las personas a las que cuidas: el nombre y el tipo que introduces (niño, familiar mayor, mascota)</td><td data-label="Para qué">Organizar los cuidados en torno a ellas</td><td data-label="Base jurídica">Contrato; consulta «Información de salud» más abajo</td></tr>
+    <tr><td data-label="Datos">Actividades, ausencias y solicitudes de tiempo personal: títulos, notas, horas y a quién pertenecen</td><td data-label="Para qué">La función principal de la aplicación</td><td data-label="Base jurídica">Contrato</td></tr>
+    <tr><td data-label="Datos">Movimientos de monedas y las recompensas que creas y canjeas</td><td data-label="Para qué">El libro de cuentas y la tienda de la familia</td><td data-label="Base jurídica">Contrato</td></tr>
+    <tr><td data-label="Datos">Direcciones de correo a las que envías invitaciones</td><td data-label="Para qué">Enviar la invitación</td><td data-label="Base jurídica">Contrato (el tuyo) e interés legítimo en entregarla (art. 6.1.f)</td></tr>
+    <tr><td data-label="Datos">Historial de inicios de sesión: dirección IP, descripción del dispositivo o navegador, horas</td><td data-label="Para qué">Proteger las cuentas y detectar accesos que no hiciste tú</td><td data-label="Base jurídica">Interés legítimo (art. 6.1.f)</td></tr>
+    <tr><td data-label="Datos">Tokens de notificaciones push y tus ajustes de notificación por categoría</td><td data-label="Para qué">Enviar solo las notificaciones que activaste</td><td data-label="Base jurídica">Consentimiento (art. 6.1.a), que das al permitir las notificaciones; puedes retirarlo en la aplicación o en los ajustes del dispositivo</td></tr>
+    <tr><td data-label="Datos">Widgets y relojes que conectas: una clave de dispositivo, su nombre y cuándo se usó por última vez</td><td data-label="Para qué">Mostrar y registrar tus tareas desde ellos</td><td data-label="Base jurídica">Contrato</td></tr>
+    <tr><td data-label="Datos">Eventos de bienvenida y de los recorridos guiados (qué pantallas de ayuda se abrieron u omitieron)</td><td data-label="Para qué">Encontrar las explicaciones que no funcionan y mejorarlas</td><td data-label="Base jurídica">Interés legítimo; puedes oponerte en cualquier momento</td></tr>
+    <tr><td data-label="Datos">Estado de la suscripción (plan, fecha de renovación, tienda)</td><td data-label="Para qué">Desbloquear las funciones de pago</td><td data-label="Base jurídica">Contrato</td></tr>
+    <tr><td data-label="Datos">Registros del servidor, que incluyen direcciones IP</td><td data-label="Para qué">Mantener el servicio en marcha y seguro</td><td data-label="Base jurídica">Interés legítimo</td></tr>
   </table>
+  <p>Para tener una cuenta necesitas darnos tu correo electrónico; todo lo demás es opcional.
+  No tomamos decisiones sobre ti por medios automatizados.</p>
+  <p><strong>No usamos herramientas de publicidad, analítica ni seguimiento, y no vendemos ni
+  compartimos tus datos con fines publicitarios.</strong></p>
 
-  <p><strong>No usamos SDK de publicidad ni de seguimiento, y no vendemos ni compartimos tus
-  datos con fines publicitarios.</strong></p>
+  <h2>Información de salud</h2>
+  <p>CareCoins es una herramienta de planificación, no un historial médico. Por favor, no
+  introduzcas diagnósticos, medicación ni otros datos médicos. Aun así, el título o la nota de
+  una tarea pueden decir algo sobre la salud de alguien (por ejemplo, «cita con el médico»);
+  solo lo usamos para el calendario compartido de tu familia, solo lo ve tu familia, y puedes
+  cambiarlo o borrarlo cuando quieras.</p>
 
-  <h2>Niños y otras personas que añades</h2>
-  <p>CareCoins es para adultos que coordinan cuidados. Las personas que cuidas las introduces tú
-  como entradas de tu familia: un nombre y un tipo. No tienen cuenta y no pueden iniciar sesión.
-  Introduce solo lo necesario para organizar, y solo de personas de las que eres responsable.</p>
+  <h2>Edad y las personas que añades</h2>
+  <p>Debes tener al menos 16 años para crear una cuenta. Las personas a las que cuidas son
+  entradas que creas en tu familia: un nombre y un tipo. No tienen cuenta y no pueden iniciar
+  sesión. Añade solo a personas de las que eres responsable, y solo lo necesario para
+  organizar los cuidados.</p>
 
-  <h2>Quién más lo ve</h2>
-  <p>Todo lo que introduces lo ven los demás miembros de tu familia en la app: esa es la idea.
-  Aparte de ellos, tratan los datos:</p>
+  <h2>Quién más los recibe</h2>
+  <p>Todo lo que introduces es visible para los demás miembros de tu familia en la aplicación:
+  para eso existe. Fuera de ella, estos servicios tratan datos por encargo nuestro, con
+  contratos de encargo del tratamiento:</p>
   <table>
-    <tr><th>Servicio</th><th>Qué trata</th></tr>
-    <tr><td>Google Firebase</td><td>Inicio de sesión y entrega de notificaciones push</td></tr>
-    <tr><td>Resend</td><td>Envío de invitaciones y correos de la cuenta</td></tr>
-    <tr><td>RevenueCat, con Apple y Google</td><td>Compras de suscripciones y su estado. Los datos de pago van a la tienda de apps, nunca a nosotros; nunca vemos tu tarjeta</td></tr>
-    <tr><td>[HOSTING PROVIDER]</td><td>Ejecuta los servidores y la base de datos</td></tr>
+    <tr><th>Servicio</th><th>Qué gestiona</th></tr>
+    <tr><td data-label="Servicio">Google Firebase (Google)</td><td data-label="Qué gestiona">El inicio de sesión, incluido Iniciar sesión con Google si lo eliges, y el envío de notificaciones push</td></tr>
+    <tr><td data-label="Servicio">Resend</td><td data-label="Qué gestiona">El envío de invitaciones y correos de la cuenta</td></tr>
+    <tr><td data-label="Servicio">RevenueCat</td><td data-label="Qué gestiona">El estado de la suscripción. Apple y Google gestionan el pago como responsables independientes, según sus propias políticas de privacidad; nunca vemos tu tarjeta</td></tr>
+    <tr><td data-label="Servicio">Cloudflare</td><td data-label="Qué gestiona">La entrega segura del sitio web y del tráfico de la aplicación (ve las direcciones IP)</td></tr>
+    <tr><td data-label="Servicio">[FILL: HOSTING PROVIDER]</td><td data-label="Qué gestiona">Los servidores y la base de datos</td></tr>
   </table>
+  <p>Algunas de estas empresas tienen su sede en Estados Unidos. Cuando los datos salen de la
+  UE/EEE, los protege el Marco de Privacidad de Datos UE-EE. UU. si la empresa está certificada,
+  y en caso contrario las cláusulas contractuales tipo de la Comisión Europea. Puedes pedirnos
+  una copia de las garantías aplicables.</p>
 
-  <h2>Dónde se guarda y durante cuánto tiempo</h2>
-  <p>Los datos se guardan [WHERE, e.g. on servers in the EU] mientras tu familia esté activa.
-  Eliminar tu cuenta borra tu perfil, tu historial de inicios de sesión, los tokens push de tus
-  dispositivos, tus ajustes de notificaciones y tus widgets y relojes conectados. Las actividades
-  que ya hiciste permanecen en el historial de tu familia como «Usuario eliminado», para que los
-  saldos de los demás miembros sigan cuadrando. Eliminar una familia requiere el acuerdo de todos
-  sus cuidadores y borra sus actividades, recompensas y registro de monedas. Las familias que
-  pasan mucho tiempo inactivas reciben un aviso y después se eliminan. Las copias de seguridad
-  se purgan en un plazo de [N] días.</p>
+  <h2>Cookies y almacenamiento en tu dispositivo</h2>
+  <p>No usamos cookies ni cargamos rastreadores de terceros. Las fuentes y los archivos que
+  necesita el sitio web se sirven desde nuestro propio servidor. La aplicación guarda en tu
+  dispositivo solo lo necesario para funcionar: tu sesión, el idioma que elegiste y, si
+  activas las notificaciones o conectas un widget o un reloj, el token o la clave que los hace
+  funcionar. Todo ello es estrictamente necesario para el servicio que pediste, por lo que no
+  hace falta un aviso de consentimiento. Al cerrar sesión o borrar tu cuenta se elimina.</p>
+
+  <h2>Cuánto tiempo los conservamos</h2>
+  <ul>
+    <li>Datos de la cuenta y de la familia: mientras existan tu cuenta y tu familia.</li>
+    <li>Historial de inicios de sesión: 90 días.</li>
+    <li>Registros del servidor: se rotan automáticamente y se sobrescriben en unas pocas semanas
+    como máximo.</li>
+    <li>Las familias inactivas durante 365 días reciben un aviso y se borran 30 días después
+    si nadie vuelve.</li>
+    <li>Copias de seguridad: 30 días; después se borran.</li>
+  </ul>
+  <p>Al borrar tu cuenta se eliminan tu perfil, tu historial de inicios de sesión, tus tokens
+  push, tus ajustes de notificación, tus eventos de bienvenida y los widgets y relojes
+  conectados. Las actividades que ya hiciste se quedan en el historial de tu familia como
+  «Usuario eliminado», para que los saldos de los demás sigan cuadrando. Borrar una familia
+  requiere el acuerdo de todos sus cuidadores y elimina sus actividades, recompensas y libro de
+  cuentas.</p>
+  <p>Los datos se guardan en servidores ubicados en [FILL: COUNTRY].</p>
 
   <h2>Tus derechos</h2>
-  <p>Puedes ver y corregir tus datos en la app, en la pestaña Yo, y eliminar tu cuenta desde
-  allí. Para obtener una copia de tus datos o hacer cualquier otra solicitud prevista en la
-  normativa de protección de datos, escribe a <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.
-  También puedes presentar una reclamación ante tu autoridad de protección de datos
-  [NAME IT FOR YOUR JURISDICTION].</p>
+  <p>Tienes derecho a acceder a tus datos, rectificarlos, suprimirlos, limitar su tratamiento,
+  recibirlos en un formato portable y oponerte al tratamiento basado en el interés legítimo.
+  Cuando el tratamiento se basa en tu consentimiento, puedes retirarlo en cualquier momento,
+  sin que ello afecte a lo ocurrido antes.</p>
+  <p>Puedes ver y corregir tus datos en la aplicación, en la pestaña Yo, y borrar allí tu
+  cuenta. Para cualquier otra cosa, incluida una copia de tus datos, escribe a
+  <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a>; respondemos en el plazo de
+  un mes. También puedes presentar una reclamación ante una autoridad de protección de datos,
+  en particular la de tu lugar de residencia; la nuestra es [FILL: SUPERVISORY AUTHORITY].</p>
 
   <h2>Cambios</h2>
-  <p>Si esta política cambia de forma importante, lo diremos en la app antes de que el cambio
-  entre en vigor. La fecha de arriba siempre corresponde a la versión vigente.</p>
-  <p class="updated">Esta es una traducción. En caso de discrepancia, prevalece la <a href="/privacy">versión en inglés</a>.</p>
+  <p>Si esta política cambia de forma importante, lo indicaremos en la aplicación antes de que
+  el cambio entre en vigor. La fecha de arriba siempre corresponde a la versión vigente.</p>
 </main>
 <footer>CareCoins · <a href="/es/terms">Términos de uso</a></footer>
 </body>

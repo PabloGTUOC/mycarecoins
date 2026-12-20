@@ -276,9 +276,9 @@
     "description": "Shown when no browser could be launched for a legal document",
     "placeholders": { "url": {} }
   },
-  "legalAcceptNotice": "By continuing, you accept the {terms} and the {privacy}.",
+  "legalAcceptNotice": "By continuing, you accept the {terms} and confirm you have read the {privacy}.",
   "@legalAcceptNotice": {
-    "description": "Notice on the sign-in / sign-up screen informing the user that continuing accepts the terms of use and privacy policy",
+    "description": "Notice on the sign-in / sign-up screen: continuing accepts the terms of use; the privacy policy is information, so the user only confirms having read it (GDPR: processing does not rest on consent to the policy)",
     "placeholders": {
       "terms": {
         "type": "String",

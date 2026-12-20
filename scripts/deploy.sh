@@ -134,6 +134,10 @@ DEPLOY_SSH_OPTS="${DEPLOY_SSH_OPTS:-}"
 DEPLOY_URL="${DEPLOY_URL:-https://mycarecoins.app}"
 DEPLOY_ADMIN_URL="${DEPLOY_ADMIN_URL:-https://admin.mycarecoins.app}"
 DEPLOY_BACKUP_DIR="${DEPLOY_BACKUP_DIR:-$DEPLOY_PATH/backups}"
+# Backups hold deleted accounts too, so they are kept only this long (the
+# privacy policy states it). The one just taken is always kept.
+DEPLOY_BACKUP_DAYS="${DEPLOY_BACKUP_DAYS:-30}"
+[[ "$DEPLOY_BACKUP_DAYS" =~ ^[0-9]+$ ]] || die "DEPLOY_BACKUP_DAYS must be a number of days"
 DEPLOY_PG_USER="${DEPLOY_PG_USER:-carecoins}"
 DEPLOY_PG_DB="${DEPLOY_PG_DB:-carecoins}"
 
@@ -168,6 +172,11 @@ for f in "${SECRETS[@]}"; do
     It is gitignored by design; it has to exist here to be copied over."
 done
 ok "local secrets present (${#SECRETS[@]} files)"
+
+# The privacy policy and terms ship with the web build. A [FILL: ...] still in
+# them goes live as visible placeholder text.
+UNFILLED="$(grep -l '\[FILL:' "$REPO_ROOT"/fluterFront/web/*.html 2>/dev/null | xargs -n1 basename 2>/dev/null | tr '\n' ' ' || true)"
+[[ -z "$UNFILLED" ]] || warn "legal pages still have [FILL: ...] placeholders: $UNFILLED"
 
 if $WITH_ADMIN; then
   grep -q '^TUNNEL_TOKEN=.\+' "$REPO_ROOT/backend/tunnel.env" \
@@ -286,6 +295,9 @@ else
   remote "cd '$DEPLOY_PATH' && tar czf '$DEPLOY_BACKUP_DIR/uploads-$STAMP.tgz' \
             -C backend uploads 2>/dev/null || true"
   $DRY_RUN || ok "db-$STAMP.sql and uploads-$STAMP.tgz in $DEPLOY_BACKUP_DIR"
+  remote "find '$DEPLOY_BACKUP_DIR' -maxdepth 1 -type f \\( -name 'db-*.sql' -o -name 'uploads-*.tgz' \\) \
+            -mtime +$DEPLOY_BACKUP_DAYS -print -delete"
+  $DRY_RUN || ok "backups older than $DEPLOY_BACKUP_DAYS days removed"
 fi
 
 # ─── Secrets ──────────────────────────────────────────────────────────────────

@@ -227,7 +227,9 @@ Immutable transaction log for all CareCoins movements. Every credit or debit is 
 
 ## 8. `login_history`
 
-Session audit trail. Records every login and logout event per user.
+Session audit trail. Records every login and logout event per user. Rows older than 90 days are
+deleted by the backend every six hours (`services/loginHistoryRetention.js`): they hold IP addresses,
+and the privacy policy states that period.
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|

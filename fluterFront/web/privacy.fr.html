@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Translation of privacy.html (the reference). Keep in step with it; the same
-  bracketed placeholders apply. Served at /fr/privacy by nginx.
+  Translation of privacy.html (the reference, whose header comment lists where
+  each fact comes from). Keep in step with it; the same [FILL: ...] placeholders
+  apply. Served at /fr/privacy by nginx.
 -->
 <html lang="fr">
 <head>
@@ -31,7 +32,20 @@
   th { color: var(--muted); font-weight: 700; }
   a { color: var(--primary); }
   code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 13.5px; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
   footer { max-width: 720px; margin: 20px auto 0; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 48px; }
+    main { padding: 20px; }
+    /* Each row becomes a block, each cell labelled with its column header. */
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr:first-child { display: none; }
+    tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+    td { border: 0; padding: 2px 0; }
+    td:first-child { font-weight: 700; }
+    td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+  }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #0F172A; --surface: #131C2E; --border: #263149; --ink: #E8ECF4; --muted: #94A3B8; }
   }
@@ -40,70 +54,113 @@
 <body>
 <main>
   <h1>Politique de confidentialité</h1>
-  <p class="updated">CareCoins · Dernière mise à jour : [DATE]</p>
+  <p class="updated">CareCoins · Dernière mise à jour : [FILL: DATE]</p>
 
-  <p><strong>[LEGAL ENTITY NAME]</strong> (« nous ») exploite CareCoins, une app qui aide un
-  foyer à partager équitablement l'aide aux proches. Cette politique explique ce que l'app
-  conserve, pourquoi, et qui d'autre y a accès. Questions :
-  <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
+  <p>CareCoins est une application qui aide un foyer à répartir équitablement le travail de
+  soin. Cette politique explique ce qu'elle conserve, pourquoi, sur quelle base juridique, qui
+  d'autre reçoit ces données, combien de temps elles sont gardées et quels sont vos droits au
+  titre du Règlement général sur la protection des données de l'UE (RGPD).</p>
 
-  <h2>Ce que nous conservons</h2>
+  <h2>Responsable du traitement</h2>
+  <p>Le responsable du traitement est <strong>[FILL: LEGAL ENTITY NAME]</strong>,
+  [FILL: POSTAL ADDRESS] (« nous »). Pour toute question sur vos données, écrivez à
+  <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a>.</p>
+
+  <h2>Ce que nous conservons, pourquoi et sur quelle base</h2>
   <table>
-    <tr><th>Données</th><th>Pourquoi</th></tr>
-    <tr><td>Adresse e-mail, nom affiché et photo de profil si vous en ajoutez une</td><td>Pour vous identifier et montrer qui a fait quoi</td></tr>
-    <tr><td>Votre famille, votre rôle, votre surnom et votre solde de pièces</td><td>Pour faire fonctionner le foyer partagé</td></tr>
-    <tr><td>Les personnes que vous aidez : le nom et le type que vous saisissez (enfant, parent âgé, animal)</td><td>Pour organiser l'aide autour d'elles</td></tr>
-    <tr><td>Activités, absences et demandes de temps personnel : titres, notes, horaires et à qui elles appartiennent</td><td>La fonction principale de l'app</td></tr>
-    <tr><td>Mouvements de pièces</td><td>Pour que le registre soit vérifiable</td></tr>
-    <tr><td>Récompenses que vous créez et utilisez</td><td>La boutique familiale</td></tr>
-    <tr><td>Historique de connexion, avec adresse IP, description de l'appareil ou du navigateur et horodatage</td><td>Sécurité du compte</td></tr>
-    <tr><td>Jetons de notification push de chaque appareil et vos préférences par catégorie</td><td>Pour n'envoyer que les notifications demandées</td></tr>
-    <tr><td>Widgets et montres que vous connectez : une clé d'appareil, son nom et sa dernière utilisation</td><td>Pour que le widget et la montre affichent vos tâches et les enregistrent pour vous</td></tr>
-    <tr><td>Événements d'accueil et de visite guidée</td><td>Pour voir quelles explications ne fonctionnent pas et les corriger</td></tr>
-    <tr><td>Statut de l'abonnement</td><td>Pour débloquer les fonctions payantes</td></tr>
+    <tr><th>Données</th><th>Pourquoi</th><th>Base juridique</th></tr>
+    <tr><td data-label="Données">Adresse e-mail, nom affiché, photo de profil si vous en ajoutez une, langue et fuseau horaire</td><td data-label="Pourquoi">Votre compte ; montrer qui a fait quoi ; des messages dans votre langue, au bon moment</td><td data-label="Base juridique">Contrat (art. 6, par. 1, b)</td></tr>
+    <tr><td data-label="Données">Votre famille, votre rôle et votre surnom dans celle-ci, votre solde de pièces</td><td data-label="Pourquoi">Faire fonctionner le foyer partagé</td><td data-label="Base juridique">Contrat</td></tr>
+    <tr><td data-label="Données">Les personnes dont vous prenez soin : le nom et le type que vous saisissez (enfant, parent âgé, animal)</td><td data-label="Pourquoi">Organiser les soins autour d'elles</td><td data-label="Base juridique">Contrat ; voir « Informations de santé » ci-dessous</td></tr>
+    <tr><td data-label="Données">Activités, absences et demandes de temps personnel : titres, notes, horaires, à qui elles appartiennent</td><td data-label="Pourquoi">La fonction principale de l'application</td><td data-label="Base juridique">Contrat</td></tr>
+    <tr><td data-label="Données">Mouvements de pièces et récompenses que vous créez et échangez</td><td data-label="Pourquoi">Le registre et la boutique de la famille</td><td data-label="Base juridique">Contrat</td></tr>
+    <tr><td data-label="Données">Adresses e-mail auxquelles vous envoyez des invitations</td><td data-label="Pourquoi">Envoyer l'invitation</td><td data-label="Base juridique">Contrat (le vôtre) et notre intérêt légitime à la remettre (art. 6, par. 1, f)</td></tr>
+    <tr><td data-label="Données">Historique de connexion : adresse IP, description de l'appareil ou du navigateur, horaires</td><td data-label="Pourquoi">Protéger les comptes et repérer les connexions que vous n'avez pas faites</td><td data-label="Base juridique">Intérêt légitime (art. 6, par. 1, f)</td></tr>
+    <tr><td data-label="Données">Jetons de notification push et vos réglages de notification par catégorie</td><td data-label="Pourquoi">N'envoyer que les notifications que vous avez activées</td><td data-label="Base juridique">Consentement (art. 6, par. 1, a), donné en autorisant les notifications ; retirez-le dans l'application ou dans les réglages de l'appareil</td></tr>
+    <tr><td data-label="Données">Widgets et montres que vous connectez : une clé d'appareil, son nom, sa dernière utilisation</td><td data-label="Pourquoi">Afficher et enregistrer vos tâches depuis ces appareils</td><td data-label="Base juridique">Contrat</td></tr>
+    <tr><td data-label="Données">Événements d'accueil et des visites guidées (écrans d'aide ouverts ou ignorés)</td><td data-label="Pourquoi">Repérer les explications qui ne fonctionnent pas et les améliorer</td><td data-label="Base juridique">Intérêt légitime ; vous pouvez vous y opposer à tout moment</td></tr>
+    <tr><td data-label="Données">Statut de l'abonnement (formule, date de renouvellement, boutique)</td><td data-label="Pourquoi">Débloquer les fonctions payantes</td><td data-label="Base juridique">Contrat</td></tr>
+    <tr><td data-label="Données">Journaux du serveur, qui contiennent des adresses IP</td><td data-label="Pourquoi">Assurer le fonctionnement et la sécurité du service</td><td data-label="Base juridique">Intérêt légitime</td></tr>
   </table>
+  <p>Votre adresse e-mail est nécessaire pour avoir un compte ; tout le reste est facultatif.
+  Nous ne prenons aucune décision vous concernant par des moyens automatisés.</p>
+  <p><strong>Nous n'utilisons aucun outil de publicité, de mesure d'audience ou de pistage, et
+  nous ne vendons ni ne partageons vos données à des fins publicitaires.</strong></p>
 
-  <p><strong>Nous n'utilisons aucun SDK de publicité ou de pistage, et nous ne vendons ni ne
-  partageons vos données à des fins publicitaires.</strong></p>
+  <h2>Informations de santé</h2>
+  <p>CareCoins est un outil de planification, pas un dossier médical. Merci de ne pas saisir de
+  diagnostics, de traitements ni d'autres informations médicales. Le titre ou la note d'une
+  tâche peut tout de même révéler quelque chose sur la santé d'une personne (par exemple
+  « rendez-vous chez le médecin ») ; nous ne l'utilisons que pour le calendrier partagé de votre
+  famille, seule votre famille le voit, et vous pouvez le modifier ou le supprimer à tout
+  moment.</p>
 
-  <h2>Enfants et autres personnes que vous ajoutez</h2>
-  <p>CareCoins s'adresse à des adultes qui coordonnent l'aide aux proches. Les personnes que
-  vous aidez sont saisies par vous comme entrées de votre famille : un nom et un type. Elles
-  n'ont pas de compte et ne peuvent pas se connecter. Ne saisissez que le nécessaire pour
-  l'organisation, et uniquement pour des personnes dont vous êtes responsable.</p>
+  <h2>Âge, et les personnes que vous ajoutez</h2>
+  <p>Vous devez avoir au moins 16 ans pour créer un compte. Les personnes dont vous prenez soin
+  sont des entrées que vous créez dans votre famille : un nom et un type. Elles n'ont pas de
+  compte et ne peuvent pas se connecter. N'ajoutez que des personnes dont vous êtes
+  responsable, et seulement ce qui est utile à l'organisation.</p>
 
-  <h2>Qui d'autre y a accès</h2>
-  <p>Tout ce que vous saisissez est visible par les autres membres de votre famille dans l'app :
-  c'est le principe. Au-delà, les données sont traitées par :</p>
+  <h2>Qui d'autre les reçoit</h2>
+  <p>Tout ce que vous saisissez est visible par les autres membres de votre famille dans
+  l'application : c'est sa raison d'être. Au-delà, ces services traitent des données pour notre
+  compte, dans le cadre de contrats de sous-traitance :</p>
   <table>
     <tr><th>Service</th><th>Ce qu'il traite</th></tr>
-    <tr><td>Google Firebase</td><td>Connexion et envoi des notifications push</td></tr>
-    <tr><td>Resend</td><td>Envoi des invitations et des e-mails de compte</td></tr>
-    <tr><td>RevenueCat, avec Apple et Google</td><td>Achats d'abonnements et leur statut. Les données de paiement vont à la boutique d'apps, jamais à nous ; nous ne voyons jamais votre carte</td></tr>
-    <tr><td>[HOSTING PROVIDER]</td><td>Fait tourner les serveurs et la base de données</td></tr>
+    <tr><td data-label="Service">Google Firebase (Google)</td><td data-label="Ce qu'il traite">La connexion, y compris Se connecter avec Google si vous le choisissez, et l'envoi des notifications push</td></tr>
+    <tr><td data-label="Service">Resend</td><td data-label="Ce qu'il traite">L'envoi des invitations et des e-mails liés au compte</td></tr>
+    <tr><td data-label="Service">RevenueCat</td><td data-label="Ce qu'il traite">Le statut de l'abonnement. Apple et Google gèrent le paiement en tant que responsables indépendants, selon leurs propres politiques ; nous ne voyons jamais votre carte</td></tr>
+    <tr><td data-label="Service">Cloudflare</td><td data-label="Ce qu'il traite">L'acheminement sécurisé du site et du trafic de l'application (il voit les adresses IP)</td></tr>
+    <tr><td data-label="Service">[FILL: HOSTING PROVIDER]</td><td data-label="Ce qu'il traite">Les serveurs et la base de données</td></tr>
   </table>
+  <p>Certaines de ces entreprises sont établies aux États-Unis. Lorsque des données quittent
+  l'UE/EEE, elles sont protégées par le cadre de protection des données UE–États-Unis si
+  l'entreprise y est certifiée, et sinon par les clauses contractuelles types de la Commission
+  européenne. Vous pouvez nous demander une copie des garanties applicables.</p>
 
-  <h2>Où et combien de temps</h2>
-  <p>Les données sont conservées [WHERE, e.g. on servers in the EU] tant que votre famille est
-  active. Supprimer votre compte efface votre profil, votre historique de connexion, les jetons
-  push de vos appareils, vos réglages de notification et vos widgets et montres connectés. Les
-  activités déjà réalisées restent dans l'historique de votre famille sous « Utilisateur
-  supprimé », afin que les soldes des autres membres restent justes. Supprimer une famille exige
-  l'accord de tous ses aidants et efface ses activités, récompenses et son registre. Les familles
-  inactives depuis longtemps sont prévenues puis supprimées. Les sauvegardes sont purgées sous
-  [N] jours.</p>
+  <h2>Cookies et stockage sur votre appareil</h2>
+  <p>Nous ne déposons aucun cookie et ne chargeons aucun traceur tiers. Les polices et les
+  fichiers dont le site a besoin sont servis par notre propre serveur. L'application ne garde
+  sur votre appareil que ce qui lui est nécessaire : votre session, la langue choisie et, si
+  vous activez les notifications ou connectez un widget ou une montre, le jeton ou la clé qui
+  les fait fonctionner. Tout cela est strictement nécessaire au service demandé ; aucun
+  bandeau de consentement n'est donc requis. Vous déconnecter ou supprimer votre compte
+  l'efface.</p>
+
+  <h2>Durée de conservation</h2>
+  <ul>
+    <li>Données du compte et de la famille : tant que votre compte et votre famille existent.</li>
+    <li>Historique de connexion : 90 jours.</li>
+    <li>Journaux du serveur : renouvelés automatiquement et écrasés en quelques semaines au
+    plus.</li>
+    <li>Les familles inactives depuis 365 jours sont prévenues, puis supprimées 30 jours plus
+    tard si personne ne revient.</li>
+    <li>Sauvegardes : 30 jours, puis supprimées.</li>
+  </ul>
+  <p>La suppression de votre compte efface votre profil, votre historique de connexion, vos
+  jetons push, vos réglages de notification, vos événements d'accueil et les widgets et montres
+  connectés. Les activités déjà réalisées restent dans l'historique de votre famille sous
+  « Utilisateur supprimé », afin que les soldes des autres membres restent justes. Supprimer
+  une famille exige l'accord de tous ses aidants et efface ses activités, récompenses et
+  registre.</p>
+  <p>Les données sont stockées sur des serveurs situés en/au [FILL: COUNTRY].</p>
 
   <h2>Vos droits</h2>
-  <p>Vous pouvez consulter et corriger vos informations dans l'app, dans l'onglet Moi, et y
-  supprimer votre compte. Pour obtenir une copie de vos données ou toute autre demande prévue par
-  la réglementation sur la protection des données, écrivez à
-  <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>. Vous pouvez aussi déposer une plainte
-  auprès de votre autorité de protection des données [NAME IT FOR YOUR JURISDICTION].</p>
+  <p>Vous avez le droit d'accéder à vos données, de les rectifier, de les faire effacer, d'en
+  limiter le traitement, de les recevoir dans un format portable et de vous opposer aux
+  traitements fondés sur l'intérêt légitime. Lorsqu'un traitement repose sur votre
+  consentement, vous pouvez le retirer à tout moment, sans effet sur ce qui a eu lieu avant.</p>
+  <p>Vous pouvez consulter et corriger vos informations dans l'application, onglet Moi, et y
+  supprimer votre compte. Pour toute autre demande, y compris une copie de vos données,
+  écrivez à <a href="mailto:[FILL: CONTACT EMAIL]">[FILL: CONTACT EMAIL]</a> ; nous répondons
+  dans un délai d'un mois. Vous pouvez aussi introduire une réclamation auprès d'une autorité de
+  protection des données, notamment celle de votre lieu de résidence ; la nôtre est
+  [FILL: SUPERVISORY AUTHORITY].</p>
 
   <h2>Modifications</h2>
-  <p>Si cette politique change de façon importante, nous l'indiquerons dans l'app avant que le
-  changement ne s'applique. La date en haut correspond toujours à la version en vigueur.</p>
-  <p class="updated">Ceci est une traduction. En cas de divergence, la <a href="/privacy">version anglaise</a> prévaut.</p>
+  <p>Si cette politique change de façon importante, nous le signalerons dans l'application avant
+  l'entrée en vigueur du changement. La date en haut de page correspond toujours à la version
+  en vigueur.</p>
 </main>
 <footer>CareCoins · <a href="/fr/terms">Conditions d'utilisation</a></footer>
 </body>

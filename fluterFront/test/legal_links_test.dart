@@ -163,6 +163,11 @@ void main() {
         find.textContaining('By continuing, you accept the', findRichText: true),
         findsOneWidget,
       );
+      // The privacy policy is information, not something users accept.
+      expect(
+        find.textContaining('confirm you have read the', findRichText: true),
+        findsOneWidget,
+      );
 
       final richText = tester.widget<RichText>(
         find.textContaining('By continuing, you accept the', findRichText: true),

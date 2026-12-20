@@ -139,6 +139,19 @@ holds no passwords and is gitignored because it names your server.
 ./scripts/deploy.sh --reset-db --reset-uploads   # also clear stored avatars
 ```
 
+Every deploy backs up the database and uploads to `DEPLOY_BACKUP_DIR` first, then deletes
+backups older than `DEPLOY_BACKUP_DAYS` (default 30). Backups contain deleted accounts, and the
+privacy policy promises they go after 30 days, so change the two together. Container logs are
+rotated by size (`x-logging` in `docker-compose.yml`) for the same reason: they hold IP addresses.
+
+The web image serves everything a visitor's browser loads from our own server, CanvasKit
+(`--no-web-resources-cdn`), Flutter's fallback fonts and the Firebase JS SDK
+(`fluterFront/tool/self_host_web_resources.sh`, run in the Dockerfile), and
+`fluterFront/third_party/google_sign_in_web` replaces the plugin that loaded Google's sign-in
+script on page load (the web app signs in through Firebase's popup). Opening the site sends
+nothing to Google; the privacy policy says so, so recheck the browser's network list after
+adding a web dependency.
+
 `--reset-db` runs `docker compose down -v` before the rebuild. The compose file declares
 exactly one named volume, `pgdata`, so that drops the Postgres data directory and nothing
 else; `db-init` then migrates a fresh, empty cluster on the next start.

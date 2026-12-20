@@ -1,6 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { findRetentionCandidates, deleteRetainedFamily } from '../src/services/retentionService.js';
+import { pruneLoginHistory, LOGIN_HISTORY_DAYS } from '../src/services/loginHistoryRetention.js';
 
 function mockClient(responses) {
   let idx = 0;
@@ -62,5 +63,18 @@ describe('deleteRetainedFamily', () => {
     const result = await deleteRetainedFamily(client, candidate);
     assert.equal(result.error.code, 409);
     assert.equal(client._calls.length, 1);
+  });
+});
+
+describe('pruneLoginHistory', () => {
+  test('deletes sign-in history older than the retention period', async () => {
+    const db = mockClient([{ rows: [], rowCount: 3 }]);
+    assert.equal(await pruneLoginHistory(db), 3);
+    assert.match(db._calls[0].sql, /^DELETE FROM login_history WHERE login_at < NOW\(\) - make_interval\(days => \$1\)$/);
+    assert.deepEqual(db._calls[0].params, [LOGIN_HISTORY_DAYS]);
+  });
+
+  test('keeps 90 days, the period the privacy policy states', () => {
+    assert.equal(LOGIN_HISTORY_DAYS, 90);
   });
 });

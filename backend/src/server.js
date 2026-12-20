@@ -1,6 +1,7 @@
 import app from './app.js';
 import { pool } from './db/pool.js';
 import { startNoticeOutbox } from './services/noticeOutbox.js';
+import { startLoginHistoryPrune } from './services/loginHistoryRetention.js';
 
 const port = Number(process.env.PORT || 3000);
 
@@ -10,3 +11,6 @@ app.listen(port, '0.0.0.0', () => {
 
 // Family notices queued by the operator console (docs/management-platform-plan.md).
 startNoticeOutbox(pool);
+
+// Sign-in history (IP addresses) is deleted after LOGIN_HISTORY_DAYS.
+startLoginHistoryPrune(pool);
