@@ -1,0 +1,27 @@
+name: google_sign_in_web
+description: >-
+  Replaces google_sign_in's web implementation with one that does nothing, so
+  the web build never loads Google's sign-in script (accounts.google.com/gsi/client)
+  on page load. The web app signs in through Firebase's popup instead; see
+  README.md.
+version: 0.0.0-noop
+publish_to: none
+
+environment:
+  sdk: ^3.4.0
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  google_sign_in_platform_interface: ^2.5.0
+
+flutter:
+  plugin:
+    implements: google_sign_in
+    platforms:
+      web:
+        pluginClass: GoogleSignInNoopPlugin
+        fileName: google_sign_in_web.dart

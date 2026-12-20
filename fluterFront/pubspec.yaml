@@ -34,6 +34,12 @@ dependencies:
   purchases_flutter: ^10.0.0
   purchases_ui_flutter: ^10.0.0
 
+# The web half of google_sign_in loads Google's sign-in script on page load; the
+# web app signs in through Firebase instead. See third_party/google_sign_in_web.
+dependency_overrides:
+  google_sign_in_web:
+    path: third_party/google_sign_in_web
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -45,6 +51,7 @@ flutter:
   generate: true # gen-l10n: builds AppLocalizations from lib/l10n/*.arb
   assets:
     - assets/icon/icon-512.png
+    - assets/google_fonts/
 
 # Launcher icons generated from the CareCoins mark in assets/icon/.
 # Regenerate after changing the icon with:

@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
@@ -28,6 +31,13 @@ final ThemeData _appTheme = buildAppTheme();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The font ships in assets/google_fonts/, so no device ever asks Google's
+  // servers for it (which would hand them the user's IP address).
+  GoogleFonts.config.allowRuntimeFetching = false;
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString('assets/google_fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(['google_fonts'], license);
+  });
 
   var firebaseAvailable = true;
   try {
