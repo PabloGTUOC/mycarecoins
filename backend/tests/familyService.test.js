@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFamily, deleteFamily, approveDeletion } from '../src/services/familyService.js';
-import { joinByToken, joinByInvitation, approveMember, removeActor } from '../src/services/memberService.js';
+import { joinByToken, joinByInvitation, approveMember, removeActor, createInvitation } from '../src/services/memberService.js';
 
 function mockClient(responses) {
   let idx = 0;
@@ -96,6 +96,56 @@ describe('createFamily', () => {
       ],
     }).catch(() => {});
     assert.equal(capturedBudget, 1080);
+  });
+
+  test('lowercases wizard caretaker invitation emails', async () => {
+    const inviteParams = [];
+    const capturingClient = {
+      async query(sql, params) {
+        if (sql.includes('INSERT INTO families')) {
+          return { rows: [{ id: 10, name: 'Test', monthly_coin_budget: 1000 }], rowCount: 1 };
+        }
+        if (sql.includes('INSERT INTO family_invitations')) {
+          inviteParams.push(params);
+        }
+        return { rows: [], rowCount: 0 };
+      },
+    };
+    await createFamily(capturingClient, baseUser, {
+      name: 'Test',
+      caretakers: [{ name: 'Ana', email: '  Ana@Example.COM ' }],
+      objectsOfCare: [],
+      starterTasks: [],
+    });
+    assert.equal(inviteParams.length, 1);
+    assert.equal(inviteParams[0][1], 'ana@example.com');
+  });
+});
+
+// ─── createInvitation ────────────────────────────────────────────────────────
+
+describe('createInvitation', () => {
+  test('refreshes created_at = NOW() on conflict so re-sending restarts the 30-day window', async () => {
+    let insertSql = '';
+    const client = {
+      async query(sql) {
+        if (sql.includes('INSERT INTO family_invitations')) {
+          insertSql = sql.replace(/\s+/g, ' ').trim();
+          return {
+            rows: [{ id: 1, email: 'ana@example.com', name: 'Ana', status: 'pending', created_at: '2026-01-01T00:00:00Z' }],
+            rowCount: 1,
+          };
+        }
+        return { rows: [{ name: 'Test Family' }], rowCount: 1 };
+      },
+    };
+    await createInvitation(
+      client,
+      { id: 1, display_name: 'Alice', email: 'alice@example.com' },
+      10,
+      { email: 'Ana@Example.COM', name: 'Ana' }
+    );
+    assert.ok(insertSql.includes('created_at = NOW()'));
   });
 });
 

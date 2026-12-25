@@ -159,7 +159,7 @@ function formatIsoDate(timestamp) {
   if (/^\d+$/.test(str)) {
     return new Date(Number(str)).toISOString();
   }
-  const parsed = DateTime?.tryParse ? null : new Date(str);
+  const parsed = new Date(str);
   return isNaN(parsed?.getTime()) ? str : parsed.toISOString();
 }
 

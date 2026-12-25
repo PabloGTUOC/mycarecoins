@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import request from 'supertest';
 import { pool } from '../src/db/pool.js';
-import { upsertUserFromAuth } from '../src/db/users.js';
+import { upsertUserFromAuth, deletedFirebaseUid } from '../src/db/users.js';
 import { meRouter } from '../src/routes/me.js';
 import { familiesRouter } from '../src/routes/families.js';
 
@@ -31,7 +31,12 @@ describe('upsertUserFromAuth email verification guard', () => {
     assert.ok(calls[0].sql.startsWith('UPDATE users'));
     assert.deepEqual(calls[0].params, ['uid_unverified', null, 'Impostor']);
     assert.ok(calls[1].sql.startsWith('INSERT INTO users'));
-    assert.deepEqual(calls[1].params, ['uid_unverified', null, 'Impostor']);
+    assert.deepEqual(calls[1].params, [
+      'uid_unverified',
+      null,
+      'Impostor',
+      deletedFirebaseUid('uid_unverified'),
+    ]);
     assert.equal(user.email, null);
   });
 
@@ -60,8 +65,40 @@ describe('upsertUserFromAuth email verification guard', () => {
     assert.ok(calls[0].sql.startsWith('UPDATE users'));
     assert.deepEqual(calls[0].params, ['uid_verified', 'alice@example.com', 'Alice']);
     assert.ok(calls[1].sql.startsWith('INSERT INTO users'));
-    assert.deepEqual(calls[1].params, ['uid_verified', 'alice@example.com', 'Alice']);
+    assert.deepEqual(calls[1].params, [
+      'uid_verified',
+      'alice@example.com',
+      'Alice',
+      deletedFirebaseUid('uid_verified'),
+    ]);
     assert.equal(user.email, 'alice@example.com');
+  });
+
+  test('deletedFirebaseUid matches sha256 marker and blocks recreating a deleted account', async () => {
+    const expected = 'deleted:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+    assert.equal(deletedFirebaseUid('abc'), expected);
+
+    const calls = [];
+    const mockClient = {
+      async query(sql, params) {
+        calls.push({ sql: sql.replace(/\s+/g, ' ').trim(), params });
+        return { rows: [] };
+      },
+    };
+
+    await assert.rejects(
+      () =>
+        upsertUserFromAuth(mockClient, {
+          uid: 'abc',
+          email: 'abc@example.com',
+          emailVerified: true,
+          name: 'ABC',
+        }),
+      (err) => err && err.code === 'accountDeleted'
+    );
+
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].params[3], expected);
   });
 });
 

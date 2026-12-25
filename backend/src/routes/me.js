@@ -22,6 +22,7 @@ import {
   avatarUploadMiddleware,
   sniffImageType,
   saveAvatar,
+  removeUserUploads,
 } from '../utils/uploads.js';
 
 export const meRouter = Router();
@@ -267,6 +268,7 @@ meRouter.delete('/', async (req, res) => {
       await deleteAccount(client, user.id);
       await deleteFirebaseUser(req.auth.uid);
     });
+    await removeUserUploads(req.auth.uid);
 
     return res.json({ success: true });
   } catch (err) {

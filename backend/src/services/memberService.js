@@ -51,7 +51,7 @@ export async function createInvitation(client, user, familyId, { email, name }) 
     `INSERT INTO family_invitations (family_id, email, name, invited_by)
      VALUES ($1, $2, $3, $4)
      ON CONFLICT (family_id, email) DO UPDATE
-       SET status = 'pending', name = EXCLUDED.name, invited_by = EXCLUDED.invited_by
+       SET status = 'pending', name = EXCLUDED.name, invited_by = EXCLUDED.invited_by, created_at = NOW()
      RETURNING id, email, name, status, created_at`,
     [familyId, email.toLowerCase().trim(), name?.trim() || null, user.id]
   );

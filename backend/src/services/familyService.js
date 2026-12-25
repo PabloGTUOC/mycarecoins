@@ -93,7 +93,7 @@ export async function createFamily(client, user, { name, mainCaretakerName, alia
         `INSERT INTO family_invitations (family_id, email, name, invited_by)
          VALUES ($1, $2, $3, $4)
          ON CONFLICT (family_id, email) DO NOTHING`,
-        [famId, ct.email.trim(), ct.name?.trim() || null, user.id]
+        [famId, ct.email.trim().toLowerCase(), ct.name?.trim() || null, user.id]
       );
     }
   }

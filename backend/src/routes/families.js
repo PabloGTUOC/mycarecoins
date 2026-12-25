@@ -17,6 +17,8 @@ import {
   avatarUploadMiddleware,
   sniffImageType,
   saveAvatar,
+  removeFamilyUploads,
+  removeActorUploads,
 } from '../utils/uploads.js';
 
 export const familiesRouter = Router();
@@ -217,6 +219,7 @@ familiesRouter.delete('/:familyId/actors/:actorId',
         return memberService.removeActor(client, familyId, actorId);
       });
       if (result.error) return sendServiceError(res, result.error);
+      await removeActorUploads(familyId, actorId);
       return res.json({ message: 'Pet removed successfully.' });
     } catch (err) {
       console.error(err);
@@ -329,6 +332,9 @@ familiesRouter.delete('/:familyId',
         return familyService.deleteFamily(client, user, familyId);
       });
       if (result.error) return sendServiceError(res, result.error);
+      if (result.data.deleted) {
+        await removeFamilyUploads(familyId);
+      }
       if (result.data.pendingApproval) {
         notifyFamilyCaregivers(result.familyId, result.requesterId, {
           key: 'familyDeletionRequested',
@@ -368,10 +374,13 @@ familiesRouter.post('/:familyId/deletion-requests/:requestId/approve',
     const requestId = Number(req.params.requestId);
     try {
       const result = await withTransaction(async (client) => {
-        await upsertUserFromAuth(client, req.auth);
+        const user = await upsertUserFromAuth(client, req.auth);
         return familyService.approveDeletion(client, user.id, familyId, requestId);
       });
       if (result.error) return sendServiceError(res, result.error);
+      if (result.data.deleted) {
+        await removeFamilyUploads(familyId);
+      }
       return res.json(result.data);
     } catch (err) {
       console.error(err);
@@ -387,7 +396,7 @@ familiesRouter.post('/:familyId/deletion-requests/:requestId/reject',
     const requestId = Number(req.params.requestId);
     try {
       const result = await withTransaction(async (client) => {
-        await upsertUserFromAuth(client, req.auth);
+        const user = await upsertUserFromAuth(client, req.auth);
         return familyService.rejectDeletion(client, user.id, familyId, requestId);
       });
       if (result.error) return sendServiceError(res, result.error);

@@ -17,6 +17,9 @@ const {
   sniffImageType,
   saveAvatar,
   serveUploads,
+  removeUserUploads,
+  removeFamilyUploads,
+  removeActorUploads,
 } = await import('../src/utils/uploads.js');
 
 after(() => {
@@ -276,5 +279,130 @@ describe('avatar upload routes', () => {
     } finally {
       pool.connect = originalConnect;
     }
+  });
+
+  test('POST /api/families/:familyId/deletion-requests/:requestId/approve returns 200 and removes family uploads when deleted', async () => {
+    const originalConnect = pool.connect;
+    const targetDir = path.join(routeUploadsDir, 'families', '42', 'actors', '7');
+    const siblingDir = path.join(routeUploadsDir, 'families', '43', 'actors', '1');
+    fs.mkdirSync(targetDir, { recursive: true });
+    fs.mkdirSync(siblingDir, { recursive: true });
+    fs.writeFileSync(path.join(targetDir, 'avatar.png'), PNG_BYTES);
+    fs.writeFileSync(path.join(siblingDir, 'avatar.png'), PNG_BYTES);
+
+    pool.connect = async () => ({
+      async query(sql) {
+        const normalized = sql.replace(/\s+/g, ' ').trim();
+        if (normalized.includes('UPDATE users SET') && normalized.includes('firebase_uid = $1')) {
+          return { rows: [{ id: 1, firebase_uid: 'user_123' }] };
+        }
+        if (normalized.includes('SELECT role FROM family_members')) {
+          return { rows: [{ role: 'caregiver' }] };
+        }
+        if (normalized.includes('FROM family_deletion_requests')) {
+          return { rows: [{ id: 9 }] };
+        }
+        if (normalized.includes('UPDATE family_deletion_approvals')) {
+          return { rows: [{ id: 1 }] };
+        }
+        if (normalized.includes('FROM family_deletion_approvals')) {
+          return { rows: [] }; // no remaining pending approvals -> triggers family deletion
+        }
+        return { rows: [] };
+      },
+      release() {},
+    });
+
+    try {
+      const app = createApp();
+      const res = await request(app).post('/api/families/42/deletion-requests/9/approve');
+
+      assert.equal(res.status, 200);
+      assert.deepEqual(res.body, { success: true, deleted: true });
+      assert.equal(fs.existsSync(path.join(routeUploadsDir, 'families', '42')), false);
+      assert.equal(fs.existsSync(path.join(siblingDir, 'avatar.png')), true);
+    } finally {
+      pool.connect = originalConnect;
+    }
+  });
+
+  test('POST /api/families/:familyId/deletion-requests/:requestId/reject returns 200', async () => {
+    const originalConnect = pool.connect;
+    pool.connect = async () => ({
+      async query(sql) {
+        const normalized = sql.replace(/\s+/g, ' ').trim();
+        if (normalized.includes('UPDATE users SET') && normalized.includes('firebase_uid = $1')) {
+          return { rows: [{ id: 1, firebase_uid: 'user_123' }] };
+        }
+        if (normalized.includes('SELECT role FROM family_members')) {
+          return { rows: [{ role: 'caregiver' }] };
+        }
+        if (normalized.includes('FROM family_deletion_requests')) {
+          return { rows: [{ id: 9 }] };
+        }
+        if (normalized.includes('UPDATE family_deletion_approvals')) {
+          return { rows: [{ id: 1 }] };
+        }
+        return { rows: [] };
+      },
+      release() {},
+    });
+
+    try {
+      const app = createApp();
+      const res = await request(app).post('/api/families/42/deletion-requests/9/reject');
+
+      assert.equal(res.status, 200);
+      assert.deepEqual(res.body, { success: true });
+    } finally {
+      pool.connect = originalConnect;
+    }
+  });
+});
+
+describe('remove*Uploads helpers', () => {
+  test('removes target user/family/actor directories and leaves siblings intact', async () => {
+    const userA = path.join(routeUploadsDir, 'users', 'rm_user_a');
+    const userB = path.join(routeUploadsDir, 'users', 'rm_user_b');
+    const famA = path.join(routeUploadsDir, 'families', '70', 'actors', '1');
+    const famB = path.join(routeUploadsDir, 'families', '71', 'actors', '1');
+    const actorA = path.join(routeUploadsDir, 'families', '71', 'actors', '2');
+    for (const d of [userA, userB, famA, famB, actorA]) {
+      fs.mkdirSync(d, { recursive: true });
+      fs.writeFileSync(path.join(d, 'avatar.png'), PNG_BYTES);
+    }
+
+    assert.equal(await removeUserUploads('rm_user_a'), true);
+    assert.equal(fs.existsSync(userA), false);
+    assert.equal(fs.existsSync(path.join(userB, 'avatar.png')), true);
+
+    assert.equal(await removeFamilyUploads(70), true);
+    assert.equal(fs.existsSync(path.join(routeUploadsDir, 'families', '70')), false);
+    assert.equal(fs.existsSync(path.join(famB, 'avatar.png')), true);
+
+    assert.equal(await removeActorUploads(71, 2), true);
+    assert.equal(fs.existsSync(actorA), false);
+    assert.equal(fs.existsSync(path.join(famB, 'avatar.png')), true);
+  });
+
+  test('returns false and deletes nothing on invalid identifiers', async () => {
+    const keepUser = path.join(routeUploadsDir, 'users', 'keep_me');
+    const keepActor = path.join(routeUploadsDir, 'families', '80', 'actors', '1');
+    fs.mkdirSync(keepUser, { recursive: true });
+    fs.mkdirSync(keepActor, { recursive: true });
+    fs.writeFileSync(path.join(keepUser, 'avatar.png'), PNG_BYTES);
+    fs.writeFileSync(path.join(keepActor, 'avatar.png'), PNG_BYTES);
+
+    assert.equal(await removeUserUploads(''), false);
+    assert.equal(await removeUserUploads('///'), false);
+
+    for (const bad of [0, -1, '1/../2', NaN]) {
+      assert.equal(await removeFamilyUploads(bad), false);
+      assert.equal(await removeActorUploads(bad, 1), false);
+      assert.equal(await removeActorUploads(80, bad), false);
+    }
+
+    assert.equal(fs.existsSync(path.join(keepUser, 'avatar.png')), true);
+    assert.equal(fs.existsSync(path.join(keepActor, 'avatar.png')), true);
   });
 });

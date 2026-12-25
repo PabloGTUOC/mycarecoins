@@ -159,3 +159,46 @@ export function serveUploads(root = UPLOADS_ROOT) {
 
   return router;
 }
+
+function parsePositiveIntId(value) {
+  if (typeof value === 'number') {
+    return Number.isInteger(value) && value > 0 ? String(value) : null;
+  }
+  if (typeof value === 'string' && /^[1-9]\d*$/.test(value)) {
+    const n = Number(value);
+    return Number.isSafeInteger(n) && n > 0 ? String(n) : null;
+  }
+  return null;
+}
+
+async function removeDirSafe(dir) {
+  try {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+    return true;
+  } catch (err) {
+    console.error('Failed to remove uploads directory:', dir, err);
+    return false;
+  }
+}
+
+export async function removeUserUploads(firebaseUid) {
+  if (typeof firebaseUid !== 'string') return false;
+  const safeUid = firebaseUid.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeUid) return false;
+  return removeDirSafe(path.join(UPLOADS_ROOT, 'users', safeUid));
+}
+
+export async function removeFamilyUploads(familyId) {
+  const safeFamilyId = parsePositiveIntId(familyId);
+  if (!safeFamilyId) return false;
+  return removeDirSafe(path.join(UPLOADS_ROOT, 'families', safeFamilyId));
+}
+
+export async function removeActorUploads(familyId, actorId) {
+  const safeFamilyId = parsePositiveIntId(familyId);
+  const safeActorId = parsePositiveIntId(actorId);
+  if (!safeFamilyId || !safeActorId) return false;
+  return removeDirSafe(
+    path.join(UPLOADS_ROOT, 'families', safeFamilyId, 'actors', safeActorId)
+  );
+}

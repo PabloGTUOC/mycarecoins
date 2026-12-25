@@ -8,6 +8,7 @@
 //   node scripts/retention-sweep.js --inactive-days=365 --notice-days=30
 import { pool, withTransaction } from '../src/db/pool.js';
 import { findRetentionCandidates, deleteRetainedFamily } from '../src/services/retentionService.js';
+import { removeFamilyUploads } from '../src/utils/uploads.js';
 
 async function main() {
   const args = process.argv.slice(2);
@@ -37,6 +38,9 @@ async function main() {
     }
     const result = await withTransaction((client) =>
       deleteRetainedFamily(client, candidate, { inactiveDays }));
+    if (!result.error) {
+      await removeFamilyUploads(candidate.id);
+    }
     console.log(result.error
       ? `Skipped family #${candidate.id}: ${result.error.message}`
       : `Deleted family #${candidate.id} "${candidate.name}".`);
