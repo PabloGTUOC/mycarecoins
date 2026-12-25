@@ -957,6 +957,7 @@
   "srvErrDeviceKeyLimit": "Vous pouvez connecter jusqu'à {max} appareils. Retirez-en un d'abord.",
   "srvErrDeviceKeyNotFound": "Appareil introuvable.",
   "srvErrDeviceKeyRevoked": "Cet appareil a été déconnecté.",
+  "srvErrEmailNotVerified": "Confirmez d'abord votre adresse e-mail. Ouvrez le lien que nous vous avons envoyé, puis réessayez.",
   "srvErrEventDetailNotObject": "detail doit être un objet.",
   "srvErrEventDetailTooLarge": "Charge utile de detail trop volumineuse.",
   "srvErrEventUnknown": "Nom d'événement inconnu.",
@@ -1071,5 +1072,12 @@
   "exportDataBtn": "Télécharger mes données",
   "exportDataHint": "Un fichier contenant tout ce que CareCoins conserve sur vous.",
   "toastExportStarted": "Votre téléchargement a commencé. Ce fichier contient vos données personnelles, conservez-le en lieu sûr.",
-  "exportOpenFailed": "Impossible de lancer le téléchargement dans votre navigateur. Veuillez réessayer."
+  "exportOpenFailed": "Impossible de lancer le téléchargement dans votre navigateur. Veuillez réessayer.",
+  "toastAccountCreatedVerify": "Compte créé. Nous avons envoyé un lien de confirmation à {email}.",
+  "toastVerificationSent": "Nous avons envoyé un nouveau lien de confirmation à {email}.",
+  "verifyEmailTitle": "Confirmez votre adresse e-mail",
+  "verifyEmailBody": "Les invitations envoyées à {email} apparaîtront ici une fois l'adresse confirmée. Ouvrez le lien que nous vous avons envoyé, puis appuyez sur « C'est fait ».",
+  "verifyEmailResend": "Renvoyer le lien",
+  "verifyEmailDone": "C'est fait",
+  "verifyEmailStillPending": "{email} n'est pas encore confirmée. Ouvrez le lien de l'e-mail que nous vous avons envoyé."
 }

@@ -312,11 +312,50 @@ class AppState extends ChangeNotifier {
     try {
       final cred = await fb.FirebaseAuth.instance
           .createUserWithEmailAndPassword(email: email, password: password);
+      try {
+        await cred.user!.sendEmailVerification();
+      } catch (e) {
+        debugPrint('Failed to send verification email: $e');
+      }
       await _afterSignIn(cred.user!);
-      setSuccess(l10n?.toastAccountCreated ?? 'Account created successfully!');
+      setSuccess(l10n?.toastAccountCreatedVerify(email) ??
+          'Account created. We sent a confirmation link to $email.');
     } catch (e) {
       setError(_authMessage(e));
       rethrow;
+    }
+  }
+
+  Future<void> resendVerificationEmail() async {
+    final currentUser = user ?? fb.FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return;
+    clearMessages();
+    try {
+      await currentUser.sendEmailVerification();
+      final email = currentUser.email ?? '';
+      setSuccess(l10n?.toastVerificationSent(email) ??
+          'We sent a new confirmation link to $email.');
+    } catch (e) {
+      setError(_authMessage(e));
+    }
+  }
+
+  Future<bool> refreshEmailVerified() async {
+    final currentUser = user ?? fb.FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return false;
+    try {
+      await currentUser.reload();
+      final refreshed = fb.FirebaseAuth.instance.currentUser;
+      user = refreshed;
+      if (refreshed != null && refreshed.emailVerified) {
+        api.token = await refreshed.getIdToken(true) ?? '';
+        notifyListeners();
+        return true;
+      }
+      return false;
+    } catch (e) {
+      debugPrint('Failed to refresh email verification status: $e');
+      return false;
     }
   }
 

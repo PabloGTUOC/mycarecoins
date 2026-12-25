@@ -103,6 +103,8 @@ String? localizeServerError(
       return l.srvErrDeviceKeyNotFound;
     case 'deviceKeyRevoked':
       return l.srvErrDeviceKeyRevoked;
+    case 'emailNotVerified':
+      return l.srvErrEmailNotVerified;
     case 'eventDetailNotObject':
       return l.srvErrEventDetailNotObject;
     case 'eventDetailTooLarge':

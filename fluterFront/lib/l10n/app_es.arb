@@ -957,6 +957,7 @@
   "srvErrDeviceKeyLimit": "Puedes conectar hasta {max} dispositivos. Quita uno primero.",
   "srvErrDeviceKeyNotFound": "No se encontró el dispositivo.",
   "srvErrDeviceKeyRevoked": "Este dispositivo se desconectó.",
+  "srvErrEmailNotVerified": "Primero confirma tu dirección de correo. Abre el enlace que te enviamos y vuelve a intentarlo.",
   "srvErrEventDetailNotObject": "detail debe ser un objeto.",
   "srvErrEventDetailTooLarge": "Carga de detail demasiado grande.",
   "srvErrEventUnknown": "Nombre de evento desconocido.",
@@ -1071,5 +1072,12 @@
   "exportDataBtn": "Descargar mis datos",
   "exportDataHint": "Un archivo con todo lo que CareCoins guarda sobre ti.",
   "toastExportStarted": "Tu descarga ha comenzado. El archivo contiene tus datos personales, así que guárdalo en un lugar seguro.",
-  "exportOpenFailed": "No se pudo iniciar la descarga en tu navegador. Inténtalo de nuevo."
+  "exportOpenFailed": "No se pudo iniciar la descarga en tu navegador. Inténtalo de nuevo.",
+  "toastAccountCreatedVerify": "Cuenta creada. Te enviamos un enlace de confirmación a {email}.",
+  "toastVerificationSent": "Te enviamos un nuevo enlace de confirmación a {email}.",
+  "verifyEmailTitle": "Confirma tu correo",
+  "verifyEmailBody": "Las invitaciones enviadas a {email} aparecerán aquí cuando confirmes la dirección. Abre el enlace que te enviamos y pulsa «Ya la he confirmado».",
+  "verifyEmailResend": "Volver a enviar el enlace",
+  "verifyEmailDone": "Ya la he confirmado",
+  "verifyEmailStillPending": "{email} aún no está confirmado. Abre el enlace del correo que te enviamos."
 }

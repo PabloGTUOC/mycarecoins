@@ -7,6 +7,9 @@ export async function assertActiveMember(client, familyId, userId) {
 }
 
 export async function upsertUserFromAuth(client, auth) {
+  // Only store/match emails Firebase has verified; NULL skips ON CONFLICT (email) and keeps any existing email via COALESCE.
+  const email = auth.emailVerified ? auth.email : null;
+
   // Update by firebase_uid first — handles returning users and email changes.
   const { rows: updated } = await client.query(
     `UPDATE users
@@ -14,7 +17,7 @@ export async function upsertUserFromAuth(client, auth) {
          display_name = COALESCE($3, display_name)
      WHERE firebase_uid = $1
      RETURNING id, firebase_uid, email, display_name, avatar_url, platform_role, language, time_zone, time_zone AS "timeZone"`,
-    [auth.uid, auth.email, auth.name]
+    [auth.uid, email, auth.name]
   );
   if (updated.length) return updated[0];
 
@@ -27,7 +30,7 @@ export async function upsertUserFromAuth(client, auth) {
      DO UPDATE SET firebase_uid  = EXCLUDED.firebase_uid,
                    display_name  = COALESCE(EXCLUDED.display_name, users.display_name)
      RETURNING id, firebase_uid, email, display_name, avatar_url, platform_role, language, time_zone, time_zone AS "timeZone"`,
-    [auth.uid, auth.email, auth.name]
+    [auth.uid, email, auth.name]
   );
   return rows[0];
 }

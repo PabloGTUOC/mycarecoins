@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { withTransaction, pool } from '../db/pool.js';
 import { upsertUserFromAuth, assertActiveMember } from '../db/users.js';
-import { validateBody, string, email, required, positiveInt } from '../middleware/validate.js';
+import { validateBody, string, required, positiveInt } from '../middleware/validate.js';
 import { deleteFirebaseUser } from '../middleware/auth.js';
 import { sendError, sendServiceError } from '../utils/httpError.js';
 import { deleteAccount } from '../services/accountService.js';
@@ -149,21 +149,19 @@ meRouter.post('/logout-event', async (req, res) => {
 
 meRouter.patch('/profile', validateBody({
   displayName: [string(1, 100)],
-  email: [string(1, 255), email()],
   alias: [string(1, 50)],
 }), async (req, res) => {
-  const { displayName, email, familyId, alias } = req.body;
+  const { displayName, familyId, alias } = req.body;
 
   try {
     const user = await withTransaction(async (client) => {
       const me = await upsertUserFromAuth(client, req.auth);
       const { rows } = await client.query(
         `UPDATE users
-         SET display_name = COALESCE($1, display_name),
-             email = COALESCE($2, email)
-         WHERE id = $3
+         SET display_name = COALESCE($1, display_name)
+         WHERE id = $2
          RETURNING id, firebase_uid, email, display_name, avatar_url, language, time_zone, time_zone AS "timeZone"`,
-        [displayName || null, email || null, me.id]
+        [displayName || null, me.id]
       );
 
       if (familyId && alias !== undefined) {
@@ -182,6 +180,9 @@ meRouter.patch('/profile', validateBody({
 });
 
 meRouter.get('/invites', async (req, res) => {
+  if (req.auth.emailVerified !== true) {
+    return res.json({ invites: [], emailVerified: false });
+  }
   try {
     const invites = await withTransaction(async (client) => {
       const user = await upsertUserFromAuth(client, req.auth);
@@ -196,7 +197,7 @@ meRouter.get('/invites', async (req, res) => {
       );
       return rows;
     });
-    return res.json({ invites });
+    return res.json({ invites, emailVerified: true });
   } catch (err) {
     console.error(err);
     return sendError(res, 500, 'internal', 'Failed to fetch invitations.');

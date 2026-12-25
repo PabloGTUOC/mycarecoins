@@ -2455,6 +2455,10 @@
   "@srvErrDeviceKeyRevoked": {
     "description": "Server error: deviceKeyRevoked"
   },
+  "srvErrEmailNotVerified": "Confirm your email address first. Open the link we sent you, then try again.",
+  "@srvErrEmailNotVerified": {
+    "description": "Server error: emailNotVerified"
+  },
   "srvErrEventDetailNotObject": "detail must be an object.",
   "@srvErrEventDetailNotObject": {
     "description": "Server error: eventDetailNotObject"
@@ -2940,5 +2944,53 @@
   "exportOpenFailed": "Could not start the download in your browser. Please try again.",
   "@exportOpenFailed": {
     "description": "Error toast when the browser cannot open the export link (must not include the URL)"
+  },
+  "toastAccountCreatedVerify": "Account created. We sent a confirmation link to {email}.",
+  "@toastAccountCreatedVerify": {
+    "description": "Auth success toast after email/password registration asking the user to verify their email",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "toastVerificationSent": "We sent a new confirmation link to {email}.",
+  "@toastVerificationSent": {
+    "description": "Toast after resending the email confirmation link",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailTitle": "Confirm your email",
+  "@verifyEmailTitle": {
+    "description": "Onboarding card title when the signed-in user has not verified their email address"
+  },
+  "verifyEmailBody": "Invitations sent to {email} show up here once you confirm the address. Open the link we emailed you, then tap “I've confirmed”.",
+  "@verifyEmailBody": {
+    "description": "Onboarding card body explaining how to confirm email to see pending invitations",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailResend": "Send the link again",
+  "@verifyEmailResend": {
+    "description": "Button to resend the email confirmation link"
+  },
+  "verifyEmailDone": "I've confirmed",
+  "@verifyEmailDone": {
+    "description": "Button to re-check email verification status"
+  },
+  "verifyEmailStillPending": "{email} isn't confirmed yet. Open the link in the email we sent you.",
+  "@verifyEmailStillPending": {
+    "description": "Error toast when the user taps I've confirmed before completing email verification",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -94,6 +94,14 @@ familiesRouter.post('/join-request', validateBody({
   familyId: [required(), positiveInt()],
   alias: [string(1, 50)],
 }), async (req, res) => {
+  if (req.auth.emailVerified !== true) {
+    return sendError(
+      res,
+      403,
+      'emailNotVerified',
+      'Confirm your email address first. Open the link we sent you, then try again.'
+    );
+  }
   const { familyId, alias } = req.body;
   try {
     const result = await withTransaction(async (client) => {

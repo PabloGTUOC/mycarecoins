@@ -45,6 +45,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<_CaretakerEntry> _caretakers = [_CaretakerEntry()];
   final List<_CareObjectEntry> _careObjects = [_CareObjectEntry()];
   List<dynamic> _invites = [];
+  bool _emailVerified = true;
+  bool _checkingVerification = false;
 
   // ── Wizard state (docs/family-setup-questionnaire-plan.md Stage B) ──
   static const _stepCount = 4;
@@ -119,10 +121,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       final data = await context.read<AppState>().api.get('/api/me/invites');
       if (mounted) {
-        setState(() =>
-            _invites = data is List ? data : (data['invites'] as List? ?? []));
+        setState(() {
+          if (data is List) {
+            _invites = data;
+            _emailVerified = true;
+          } else if (data is Map) {
+            _invites = (data['invites'] as List?) ?? [];
+            _emailVerified = data['emailVerified'] != false;
+          } else {
+            _invites = [];
+            _emailVerified = true;
+          }
+        });
       }
     } catch (_) {}
+  }
+
+  Future<void> _confirmEmailVerified(String email) async {
+    final app = context.read<AppState>();
+    final l = AppLocalizations.of(context);
+    setState(() => _checkingVerification = true);
+    try {
+      final verified = await app.refreshEmailVerified();
+      if (!mounted) return;
+      if (verified) {
+        await _loadInvites();
+      } else {
+        app.setError(l.verifyEmailStillPending(email));
+      }
+    } finally {
+      if (mounted) setState(() => _checkingVerification = false);
+    }
   }
 
   /// Per-step validation. Returns null when the step may be left, or the
@@ -335,7 +364,45 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             fontWeight: FontWeight.w700),
                       ),
                     ),
-                  if (_invites.isNotEmpty)
+                  if (!_emailVerified)
+                    VCard(
+                      title: l.verifyEmailTitle,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l.verifyEmailBody(app.user?.email ??
+                                app.profile?['email']?.toString() ??
+                                ''),
+                            style: const TextStyle(
+                                color: AppColors.textSecondary, height: 1.6),
+                          ),
+                          const SizedBox(height: 16),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              VButton(
+                                type: VButtonType.outline,
+                                disabled: _checkingVerification,
+                                onPressed: () =>
+                                    app.resendVerificationEmail(),
+                                child: Text(l.verifyEmailResend),
+                              ),
+                              VButton(
+                                disabled: _checkingVerification,
+                                onPressed: () => _confirmEmailVerified(
+                                    app.user?.email ??
+                                        app.profile?['email']?.toString() ??
+                                        ''),
+                                child: Text(l.verifyEmailDone),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (_invites.isNotEmpty)
                     VCard(
                       title: l.invitedToJoin,
                       child: Column(

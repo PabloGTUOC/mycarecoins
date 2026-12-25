@@ -957,6 +957,7 @@
   "srvErrDeviceKeyLimit": "Du kannst bis zu {max} Geräte verbinden. Entferne zuerst eines.",
   "srvErrDeviceKeyNotFound": "Gerät nicht gefunden.",
   "srvErrDeviceKeyRevoked": "Dieses Gerät wurde getrennt.",
+  "srvErrEmailNotVerified": "Bestätige zuerst deine E-Mail-Adresse. Öffne den Link, den wir dir geschickt haben, und versuche es dann erneut.",
   "srvErrEventDetailNotObject": "detail muss ein Objekt sein.",
   "srvErrEventDetailTooLarge": "detail-Nutzlast ist zu groß.",
   "srvErrEventUnknown": "Unbekannter Ereignisname.",
@@ -1071,5 +1072,12 @@
   "exportDataBtn": "Meine Daten herunterladen",
   "exportDataHint": "Eine Datei mit allem, was CareCoins über dich speichert.",
   "toastExportStarted": "Dein Download hat begonnen. Die Datei enthält deine persönlichen Daten, bewahr sie also sicher auf.",
-  "exportOpenFailed": "Der Download konnte nicht im Browser gestartet werden. Bitte versuch es noch einmal."
+  "exportOpenFailed": "Der Download konnte nicht im Browser gestartet werden. Bitte versuch es noch einmal.",
+  "toastAccountCreatedVerify": "Konto erstellt. Wir haben einen Bestätigungslink an {email} geschickt.",
+  "toastVerificationSent": "Wir haben einen neuen Bestätigungslink an {email} geschickt.",
+  "verifyEmailTitle": "Bestätige deine E-Mail-Adresse",
+  "verifyEmailBody": "Einladungen an {email} erscheinen hier, sobald du die Adresse bestätigt hast. Öffne den Link aus unserer E-Mail und tippe dann auf „Erledigt“.",
+  "verifyEmailResend": "Link erneut senden",
+  "verifyEmailDone": "Erledigt",
+  "verifyEmailStillPending": "{email} ist noch nicht bestätigt. Öffne den Link in der E-Mail, die wir dir geschickt haben."
 }
