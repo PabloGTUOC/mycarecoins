@@ -5,41 +5,19 @@ import { notifyFamilyCaregivers } from '../utils/notify.js';
 import { sendInvitationEmail } from '../utils/mailer.js';
 import { validateBody, validateParams, required, string, positiveInt } from '../middleware/validate.js';
 import { requireRole } from '../middleware/rbac.js';
-import multer from 'multer';
 import path from 'node:path';
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { inviteLinksRouter } from './inviteLinks.js';
 import * as familyService from '../services/familyService.js';
 import * as memberService from '../services/memberService.js';
 import { getFamilyEntitlements } from '../services/entitlementService.js';
 import { assertActiveMember } from '../db/users.js';
 import { sendServiceError, serviceError, sendError } from '../utils/httpError.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    const safeFamilyId = String(Number(req.params.familyId));
-    const safeActorId = String(Number(req.params.actorId));
-    if (safeFamilyId === 'NaN' || safeActorId === 'NaN') return cb(new Error('Invalid ID.'));
-    const dir = path.join(__dirname, '../../uploads/families', safeFamilyId, 'actors', safeActorId);
-    fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename(_req, file, cb) {
-    cb(null, 'avatar' + path.extname(file.originalname).toLowerCase());
-  },
-});
-const upload = multer({
-  storage,
-  limits: { fileSize: 2 * 1024 * 1024 },
-  fileFilter(_req, file, cb) {
-    ALLOWED_MIME_TYPES.includes(file.mimetype) ? cb(null, true) : cb(new Error('Only JPEG, PNG, and WebP images are allowed.'));
-  },
-});
+import {
+  UPLOADS_ROOT,
+  avatarUploadMiddleware,
+  sniffImageType,
+  saveAvatar,
+} from '../utils/uploads.js';
 
 export const familiesRouter = Router();
 
@@ -239,31 +217,29 @@ familiesRouter.delete('/:familyId/actors/:actorId',
   });
 
 familiesRouter.post('/:familyId/actors/:actorId/avatar',
-  (req, res, next) => {
-    upload.single('avatar')(req, res, (err) => {
-      if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
-        return sendError(res, 400, 'fileTooLarge', 'File too large. Maximum size is 2 MB.', { maxSize: '2 MB' });
-      }
-      if (err) {
-        if (err.message === 'Only JPEG, PNG, and WebP images are allowed.') {
-          return sendError(res, 400, 'fileInvalidType', err.message);
-        }
-        return sendError(res, 400, 'invalidInput', err.message);
-      }
-      next();
-    });
-  },
   validateParams('familyId', 'actorId'),
   requireRole('caregiver', r => r.params.familyId),
+  avatarUploadMiddleware(),
   async (req, res) => {
     if (!req.file) return sendError(res, 400, 'fileNoAvatar', 'No avatar image uploaded.');
+
+    const ext = sniffImageType(req.file.buffer);
+    if (!ext) {
+      return sendError(res, 400, 'fileInvalidType', 'Only JPEG, PNG, and WebP images are allowed.');
+    }
+
     const familyId = Number(req.params.familyId);
     const actorId = Number(req.params.actorId);
-    const avatarUrl = `/uploads/families/${req.params.familyId}/actors/${req.params.actorId}/${req.file.filename}`;
+    const dir = path.join(UPLOADS_ROOT, 'families', String(familyId), 'actors', String(actorId));
+    const avatarUrl = `/uploads/families/${familyId}/actors/${actorId}/avatar.${ext}`;
+
     try {
       const result = await withTransaction(async (client) => {
         await upsertUserFromAuth(client, req.auth);
-        return memberService.updateActorAvatar(client, familyId, actorId, avatarUrl);
+        const updated = await memberService.updateActorAvatar(client, familyId, actorId, avatarUrl);
+        if (updated.error) return updated;
+        await saveAvatar(dir, req.file.buffer, ext);
+        return updated;
       });
       if (result.error) return sendServiceError(res, result.error);
       return res.json(result.data);

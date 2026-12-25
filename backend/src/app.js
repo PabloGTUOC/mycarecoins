@@ -21,14 +21,11 @@ import { eventsRouter } from './routes/events.js';
 import { quickRouter } from './routes/quick.js';
 import { internalRouter } from './routes/internal.js';
 import { exportRouter } from './routes/export.js';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { sendError } from './utils/httpError.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { serveUploads } from './utils/uploads.js';
 
 const app = express();
+app.disable('x-powered-by');
 
 // Trust the nginx reverse proxy sitting in front of this service
 app.set('trust proxy', 1);
@@ -106,7 +103,7 @@ app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'carecoins-backend' });
 });
 
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/uploads', serveUploads());
 
 // Provider webhooks authenticate by shared secret, not Firebase — see the
 // router. Covered by the global IP limiter only.

@@ -16,40 +16,13 @@ import {
   revokeDeviceKey,
   revokeAllDeviceKeys,
 } from '../services/deviceKeyService.js';
-import multer from 'multer';
 import path from 'node:path';
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const safeUid = req.auth.uid.replace(/[^a-zA-Z0-9_-]/g, '');
-    if (!safeUid) return cb(new Error('Invalid user ID.'));
-    const dir = path.join(__dirname, '../../uploads/users', safeUid);
-    fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: function (req, file, cb) {
-    cb(null, 'avatar' + path.extname(file.originalname).toLowerCase());
-  }
-});
-
-const upload = multer({
-  storage,
-  limits: { fileSize: 2 * 1024 * 1024 },
-  fileFilter: function (_req, file, cb) {
-    if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Only JPEG, PNG, and WebP images are allowed.'));
-    }
-  }
-});
+import {
+  UPLOADS_ROOT,
+  avatarUploadMiddleware,
+  sniffImageType,
+  saveAvatar,
+} from '../utils/uploads.js';
 
 export const meRouter = Router();
 
@@ -92,25 +65,23 @@ meRouter.get('/', async (req, res) => {
   }
 });
 
-meRouter.post('/avatar', (req, res, next) => {
-  upload.single('avatar')(req, res, (err) => {
-    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
-      return sendError(res, 400, 'fileTooLarge', 'File too large. Maximum size is 2 MB.', { maxSize: '2 MB' });
-    }
-    if (err) {
-      if (err.message === 'Only JPEG, PNG, and WebP images are allowed.') {
-        return sendError(res, 400, 'fileInvalidType', err.message);
-      }
-      return sendError(res, 400, 'invalidInput', err.message);
-    }
-    next();
-  });
-}, async (req, res) => {
+meRouter.post('/avatar', avatarUploadMiddleware(), async (req, res) => {
   if (!req.file) {
     return sendError(res, 400, 'fileNoAvatar', 'No avatar image uploaded.');
   }
 
-  const avatarUrl = `/uploads/users/${req.auth.uid}/${req.file.filename}`;
+  const ext = sniffImageType(req.file.buffer);
+  if (!ext) {
+    return sendError(res, 400, 'fileInvalidType', 'Only JPEG, PNG, and WebP images are allowed.');
+  }
+
+  const safeUid = req.auth.uid.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeUid) {
+    return sendError(res, 400, 'invalidInput', 'Invalid user ID.');
+  }
+
+  const dir = path.join(UPLOADS_ROOT, 'users', safeUid);
+  const avatarUrl = `/uploads/users/${safeUid}/avatar.${ext}`;
 
   try {
     const user = await withTransaction(async (client) => {
@@ -119,6 +90,7 @@ meRouter.post('/avatar', (req, res, next) => {
         `UPDATE users SET avatar_url = $1 WHERE id = $2`,
         [avatarUrl, me.id]
       );
+      await saveAvatar(dir, req.file.buffer, ext);
       me.avatar_url = avatarUrl;
       return me;
     });

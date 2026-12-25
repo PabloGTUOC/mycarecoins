@@ -11,12 +11,13 @@ COPY . .
 # /uploads to the backend container. --no-web-resources-cdn serves CanvasKit
 # from this server instead of www.gstatic.com, so visitors' browsers never
 # contact Google just to draw the page.
-RUN flutter build web --release --no-web-resources-cdn --dart-define=API_BASE=
+RUN flutter build web --release --csp --no-web-resources-cdn --dart-define=API_BASE=
 # Fallback fonts and the Firebase JS SDK, mirrored into build/web for the same reason.
 RUN tool/self_host_web_resources.sh
 
 FROM nginx:1.27-alpine
 COPY --from=build /app/build/web /usr/share/nginx/html
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
