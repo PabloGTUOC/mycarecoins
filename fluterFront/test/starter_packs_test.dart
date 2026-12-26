@@ -44,7 +44,7 @@ void main() {
     test('pets and elderly add only their own area', () {
       expect(areasForDependents(['pet']), contains(StarterArea.pets));
       expect(areasForDependents(['elderly']), contains(StarterArea.elderCare));
-      // The old backend gave every family "Doctor accompany"; now it is
+      // The old backend gave every family an appointment task; now it is
       // only seeded when someone actually cares for an elderly dependent.
       expect(areasForDependents(['pet']), isNot(contains(StarterArea.elderCare)));
     });
@@ -177,6 +177,50 @@ void main() {
         expect(labels.toSet().length, StarterArea.values.length,
             reason: 'labels must be distinct in $locale');
       }
+    });
+  });
+
+  group('no health-related starter tasks', () {
+    const bannedTerms = [
+      'medic',
+      'médic',
+      'medik',
+      'médec',
+      'doctor',
+      'arzt',
+      'pill',
+      'pastilla',
+      'tablett',
+      'hospital',
+      'clinic',
+      'clínic',
+      'klinik',
+    ];
+
+    testWidgets('full catalogue contains no health-related terms in any language',
+        (tester) async {
+      for (final code in const ['en', 'es', 'fr', 'de']) {
+        final l = await _localizations(tester, Locale(code));
+        final payload = starterTasksPayload(l, StarterArea.values.toSet());
+        expect(payload, isNotEmpty);
+        for (final task in payload) {
+          final title = (task['title'] as String).toLowerCase();
+          for (final term in bannedTerms) {
+            expect(title.contains(term), isFalse,
+                reason:
+                    'starter task "${task['title']}" ($code) must not contain "$term"');
+          }
+        }
+      }
+    });
+
+    testWidgets('English elder care pack titles match the approved non-health tasks',
+        (tester) async {
+      final l = await _localizations(tester, const Locale('en'));
+      final titles = starterTasksPayload(l, {StarterArea.elderCare})
+          .map((t) => t['title'])
+          .toList();
+      expect(titles, ['Accompany to an appointment', 'Visit and keep company']);
     });
   });
 }

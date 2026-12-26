@@ -873,8 +873,8 @@
   "taskMorningWalk": "Paseo de la mañana",
   "taskEveningWalk": "Paseo de la tarde",
   "taskPetFeeding": "Dar de comer a la mascota",
-  "taskDoctorAccompany": "Acompañar al médico o a una cita",
-  "taskMedicationReminder": "Recordatorio de medicación",
+  "taskAccompanyAppointment": "Acompañar a una cita",
+  "taskVisitKeepCompany": "Visitar y hacer compañía",
 
   "stepIndicator": "Paso {current} de {total}",
   "step4Title": "4. Tareas iniciales",

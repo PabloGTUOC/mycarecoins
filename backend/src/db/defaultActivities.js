@@ -27,8 +27,7 @@ export const PET_ACTIVITIES = [
 ];
 
 export const GENERIC_CARE_ACTIVITIES = [
-  { title: 'Doctor / appointment accompany', type: 'care', duration: 90, recurrent: false },
-  { title: 'Medication reminder', type: 'care', duration: 30, recurrent: true },
+  { title: 'Accompany to an appointment', type: 'care', duration: 90, recurrent: false },
 ];
 
 // ── Client-supplied starter tasks (docs/family-setup-questionnaire-plan.md) ──

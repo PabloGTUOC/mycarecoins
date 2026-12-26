@@ -783,7 +783,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     StarterArea.homework: Icons.menu_book_rounded,
     StarterArea.nightCare: Icons.bedtime_rounded,
     StarterArea.pets: Icons.pets_rounded,
-    StarterArea.elderCare: Icons.medical_services_rounded,
+    StarterArea.elderCare: Icons.elderly_rounded,
   };
 }
 

@@ -1,6 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  GENERIC_CARE_ACTIVITIES,
   validateStarterTasks,
   insertStarterTasks,
 } from '../src/db/defaultActivities.js';
@@ -137,5 +138,16 @@ describe('createFamily starterTasks branching', () => {
     });
     assert.equal(result.error.code, 400);
     assert.equal(client.calls.length, 0);
+  });
+});
+
+// ─── GENERIC_CARE_ACTIVITIES ────────────────────────────────────────────────
+
+describe('GENERIC_CARE_ACTIVITIES', () => {
+  test('contains exactly one non-health task', () => {
+    assert.equal(GENERIC_CARE_ACTIVITIES.length, 1);
+    for (const act of GENERIC_CARE_ACTIVITIES) {
+      assert.doesNotMatch(act.title, /medic|doctor|pill/i);
+    }
   });
 });

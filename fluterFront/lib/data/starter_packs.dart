@@ -88,8 +88,8 @@ final Map<StarterArea, List<StarterTask>> starterPacks = {
     StarterTask((l) => l.taskPetFeeding, 'care', 30, isRecurrent: true),
   ],
   StarterArea.elderCare: [
-    StarterTask((l) => l.taskDoctorAccompany, 'care', 90),
-    StarterTask((l) => l.taskMedicationReminder, 'care', 30, isRecurrent: true),
+    StarterTask((l) => l.taskAccompanyAppointment, 'care', 90),
+    StarterTask((l) => l.taskVisitKeepCompany, 'care', 60, isRecurrent: true),
   ],
 };
 
